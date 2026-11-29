@@ -1,7 +1,8 @@
 import datetime
 import uuid
+from functools import wraps
 
-from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth import (authenticate, get_user_model, login, logout, update_session_auth_hash)
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -9,8 +10,13 @@ from django.core.files.storage import default_storage
 from django.db import transaction
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
+from PIL import Image
+from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
+from django.utils.http import url_has_allowed_host_and_scheme
 
-from .models import Pharmacy, Customer, Order
+from .models import Pharmacy, Customer, Order, Product, CartItem, WishlistItem
 
 User = get_user_model()
 
@@ -69,7 +75,7 @@ def login_view(request):
             return redirect('home')
 
         return render(request, 'registration/login.html',
-                      {'error': 'Incorrect email or password.', 'email': email})
+                    {'error': 'Incorrect email or password.', 'email': email})
 
     return render(request, 'registration/login.html')
 
@@ -313,3 +319,155 @@ def cancel_order(request, order_id):
             order.status = 'cancelled'
             order.save(update_fields=['status'])
     return redirect('account_orders')
+
+# ---------- Helpers for customer-only pages ----------
+
+def customer_required(view):
+    """Must be logged in AND be a customer (pharmacy owners are sent home)."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        customer = getattr(request.user, 'customer', None)
+        if customer is None:
+            return redirect('home')
+        request.customer = customer
+        return view(request, *args, **kwargs)
+    return login_required(wrapper)
+
+
+def safe_next(request, default):
+    """Where to go after a POST: the page the user came from, if it's on our site."""
+    nxt = request.POST.get('next', '')
+    if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+        return nxt
+    return default
+
+
+def valid_image(f):
+    if f.size > 2 * 1024 * 1024:  # 2 MB
+        return False
+    try:
+        Image.open(f).verify()
+        return True
+    except Exception:
+        return False
+    finally:
+        f.seek(0)
+
+
+# ---------- My Profile ----------
+
+@customer_required
+def account_profile(request):
+    customer = request.customer
+    pw_form = PasswordChangeForm(request.user)
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'profile':
+            fullname = request.POST.get('fullname', '').strip()[:150]
+            phone = request.POST.get('phone', '').strip()[:20]
+            address = request.POST.get('address', '').strip()[:255]
+            picture = request.FILES.get('profile_picture')
+
+            if not (fullname and phone and address):
+                messages.error(request, 'Please fill in your name, phone, and address.')
+            elif picture and not valid_image(picture):
+                messages.error(request, 'Profile photo must be a JPG, PNG, or WebP image up to 2MB.')
+            else:
+                request.user.first_name = fullname
+                request.user.save(update_fields=['first_name'])
+                customer.phone = phone
+                customer.address = address
+                if picture:
+                    customer.profile_picture = picture
+                customer.save()
+                messages.success(request, 'Profile updated.')
+            return redirect('account_profile')
+
+        if action == 'password':
+            pw_form = PasswordChangeForm(request.user, request.POST)
+            if pw_form.is_valid():
+                user = pw_form.save()
+                update_session_auth_hash(request, user)  # keeps the user logged in
+                messages.success(request, 'Password changed.')
+                return redirect('account_profile')
+            # invalid: fall through and show the errors
+
+    return render(request, 'account/profile.html', {
+        'active_page': 'profile',
+        'customer': customer,
+        'pw_form': pw_form,
+    })
+
+
+# ---------- My Cart ----------
+
+@customer_required
+def account_cart(request):
+    items = CartItem.objects.filter(customer=request.customer).select_related('product')
+    total = sum(item.subtotal for item in items)
+    return render(request, 'account/cart.html', {
+        'active_page': 'cart',
+        'items': items,
+        'total': total,
+    })
+
+
+@customer_required
+def cart_add(request, product_id):
+    if request.method == 'POST':
+        product = get_object_or_404(Product, pk=product_id)
+        item, created = CartItem.objects.get_or_create(customer=request.customer, product=product)
+        if not created:
+            item.quantity = min(item.quantity + 1, 99)
+            item.save(update_fields=['quantity'])
+        messages.success(request, f'{product.name} added to your cart.')
+    return redirect(safe_next(request, 'account_cart'))
+
+
+@customer_required
+def cart_update(request, item_id):
+    if request.method == 'POST':
+        item = get_object_or_404(CartItem, pk=item_id, customer=request.customer)
+        try:
+            qty = int(request.POST.get('quantity', item.quantity))
+        except ValueError:
+            qty = item.quantity
+        item.quantity = max(1, min(qty, 99))
+        item.save(update_fields=['quantity'])
+    return redirect('account_cart')
+
+
+@customer_required
+def cart_remove(request, item_id):
+    if request.method == 'POST':
+        item = get_object_or_404(CartItem, pk=item_id, customer=request.customer)
+        item.delete()
+        messages.success(request, 'Item removed from your cart.')
+    return redirect('account_cart')
+
+
+# ---------- Wishlists ----------
+
+@customer_required
+def account_wishlist(request):
+    items = WishlistItem.objects.filter(customer=request.customer).select_related('product')
+    return render(request, 'account/wishlist.html', {
+        'active_page': 'wishlist',
+        'items': items,
+    })
+
+
+@customer_required
+def wishlist_toggle(request, product_id):
+    """Heart button: adds the product if it isn't wishlisted, removes it if it is."""
+    if request.method == 'POST':
+        product = get_object_or_404(Product, pk=product_id)
+        item, created = WishlistItem.objects.get_or_create(customer=request.customer, product=product)
+        if created:
+            messages.success(request, f'{product.name} added to your wishlist.')
+        else:
+            item.delete()
+            messages.success(request, f'{product.name} removed from your wishlist.')
+    return redirect(safe_next(request, 'account_wishlist'))

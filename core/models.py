@@ -125,3 +125,37 @@ class Order(models.Model):
 
     def __str__(self):
         return self.order_number
+
+class CartItem(models.Model):
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='cart_items')
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='cart_items')
+    quantity = models.PositiveIntegerField(default=1)
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-added_at']
+        constraints = [
+            models.UniqueConstraint(fields=['customer', 'product'], name='unique_cart_item'),
+        ]
+
+    @property
+    def subtotal(self):
+        return self.product.price * self.quantity
+
+    def __str__(self):
+        return f'{self.product.name} x{self.quantity}'
+
+
+class WishlistItem(models.Model):
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='wishlist_items')
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='wishlist_items')
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-added_at']
+        constraints = [
+            models.UniqueConstraint(fields=['customer', 'product'], name='unique_wishlist_item'),
+        ]
+
+    def __str__(self):
+        return self.product.name

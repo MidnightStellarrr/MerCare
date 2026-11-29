@@ -1,0 +1,48 @@
+{% extends 'account/account_base.html' %}
+{% block title %}Wishlists{% endblock %}
+
+{% block account_content %}
+
+    <h2 class="section-title">Wishlists</h2>
+
+    {% if items %}
+        <div class="wish-grid">
+            {% for item in items %}
+                <article class="wish-card">
+                    <div class="wish-img">
+                        {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                        {% endif %}
+
+                        <form action="{% url 'wishlist_toggle' item.product.id %}" method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <button type="submit" class="wish-remove" title="Remove from wishlist" aria-label="Remove from wishlist">
+                                <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            </button>
+                        </form>
+                    </div>
+
+                    <p class="wish-cat">{{ item.product.sub_category }}</p>
+                    <h3 class="wish-name">{{ item.product.name }}</h3>
+                    <div class="wish-bottom">
+                        <span class="wish-price">₱{{ item.product.price|floatformat:"2g" }}</span>
+                        <span class="wish-rating">★ {{ item.product.rating }}</span>
+                    </div>
+
+                    <form action="{% url 'cart_add' item.product.id %}" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button type="submit" class="btn-pill">Add to Cart</button>
+                    </form>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="orders-empty">
+            <p>Your wishlist is empty.</p>
+            <a href="{% url 'categoriesPage' %}" class="btn-pill">Browse Categories</a>
+        </div>
+    {% endif %}
+
+{% endblock %}

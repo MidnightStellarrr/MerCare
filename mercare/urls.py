@@ -18,6 +18,13 @@ urlpatterns = [
     path('category/<str:category_slug>/', views.category_detail, name='category_detail'),
     path('account/orders/', views.account_orders, name='account_orders'),
     path('account/orders/<int:order_id>/cancel/', views.cancel_order, name='cancel_order'),
+    path('account/profile/', views.account_profile, name='account_profile'),
+    path('account/cart/', views.account_cart, name='account_cart'),
+    path('account/cart/add/<int:product_id>/', views.cart_add, name='cart_add'),
+    path('account/cart/update/<int:item_id>/', views.cart_update, name='cart_update'),
+    path('account/cart/remove/<int:item_id>/', views.cart_remove, name='cart_remove'),
+    path('account/wishlist/', views.account_wishlist, name='account_wishlist'),
+    path('account/wishlist/toggle/<int:product_id>/', views.wishlist_toggle, name='wishlist_toggle'),
 ]
 
 # Serve uploaded files (product images, pharmacy documents) in development
