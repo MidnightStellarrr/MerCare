@@ -1,0 +1,108 @@
+{% extends 'dashboard/dashboard_base.html' %}
+{% block title %}Orders{% endblock %}
+
+{% block dash_content %}
+
+    <div class="panel-head">
+        <h2 class="section-title">Orders</h2>
+        <form action="{% url 'dashboard_orders' %}" method="GET" class="inv-search">
+            <input type="text" name="q" value="{{ q }}" placeholder="Search order #...">
+            <button type="submit" class="btn-pill">Search</button>
+        </form>
+    </div>
+
+    <nav class="dash-tabs" aria-label="Order status">
+        {% for key, label, count in tabs %}
+            <a href="?status={{ key }}" class="dash-tab {% if key == active_status %}active{% endif %}">
+                {{ label }}<span class="tab-count">{{ count }}</span>
+            </a>
+        {% endfor %}
+    </nav>
+
+    {% if orders %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Product</th>
+                        <th>Customer</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>
+                                <strong>{{ order.order_number }}</strong>
+                                <small class="cell-sub">{{ order.created_at|date:"M j, Y g:i A" }}</small>
+                            </td>
+                            <td>{{ order.product.name }}</td>
+                            <td>
+                                {{ order.customer.user.first_name|default:order.customer.user.email }}
+                                <small class="cell-sub">{{ order.customer.phone }}</small>
+                            </td>
+                            <td>{{ order.quantity }}</td>
+                            <td>₱{{ order.total|floatformat:"2g" }}</td>
+                            <td>{{ order.get_fulfillment_display }}</td>
+                            <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                            <td>
+                                <div class="row-actions">
+
+                                    {% if order.status == 'to_pay_onsite' %}
+                                        <form action="{% url 'order_update' order.id %}" method="POST"
+                                              onsubmit="return confirm('Mark this order as picked up and paid?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="complete">
+                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                            <button type="submit" class="btn-pill">Picked Up &amp; Paid</button>
+                                        </form>
+                                    {% elif order.status == 'to_deliver' %}
+                                        <form action="{% url 'order_update' order.id %}" method="POST">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="ship">
+                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                            <button type="submit" class="btn-pill">Out for Delivery</button>
+                                        </form>
+                                    {% elif order.status == 'to_receive' %}
+                                        <form action="{% url 'order_update' order.id %}" method="POST"
+                                              onsubmit="return confirm('Mark this order as delivered?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="complete">
+                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                            <button type="submit" class="btn-pill">Mark Delivered</button>
+                                        </form>
+                                    {% endif %}
+
+                                    {% if order.status == 'to_pay_onsite' or order.status == 'to_deliver' %}
+                                        <form action="{% url 'order_update' order.id %}" method="POST"
+                                              onsubmit="return confirm('Cancel this order?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="cancel">
+                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                            <button type="submit" class="btn-pill btn-pill-danger">Cancel</button>
+                                        </form>
+                                    {% endif %}
+
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            {% if q %}
+                <p>No orders match "{{ q }}".</p>
+            {% else %}
+                <p>No orders in this tab.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+{% endblock %}

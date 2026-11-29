@@ -31,6 +31,10 @@ urlpatterns = [
     path('dashboard/inventory/<int:item_id>/edit/', views.inventory_edit, name='inventory_edit'),
     path('dashboard/inventory/<int:item_id>/toggle/', views.inventory_toggle, name='inventory_toggle'),
     path('dashboard/inventory/<int:item_id>/delete/', views.inventory_delete, name='inventory_delete'),
+    path('dashboard/orders/', views.dashboard_orders, name='dashboard_orders'),
+    path('dashboard/orders/<int:order_id>/update/', views.order_update, name='order_update'),
+    path('dashboard/payouts/', views.dashboard_payouts, name='dashboard_payouts'),
+    path('dashboard/store/', views.dashboard_store, name='dashboard_store'),
 ]
 
 # Serve uploaded files (product images, pharmacy documents) in development

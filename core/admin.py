@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import Category, Product
-from .models import Pharmacy, Customer, Order, CartItem, WishlistItem, PharmacyProduct
+from .models import Pharmacy, Customer, Order, CartItem, WishlistItem, PharmacyProduct, Payout
 
 admin.site.register(Category)
 admin.site.register(Product)
@@ -28,3 +28,9 @@ class WishlistItemAdmin(admin.ModelAdmin):
 class PharmacyProductAdmin(admin.ModelAdmin):
     list_display = ('pharmacy', 'product', 'price', 'stock', 'is_available')
     list_filter = ('pharmacy', 'is_available')
+
+@admin.register(Payout)
+class PayoutAdmin(admin.ModelAdmin):
+    list_display = ('pharmacy', 'amount', 'reference', 'status', 'created_at', 'paid_at')
+    list_filter = ('status',)
+    search_fields = ('pharmacy__name', 'reference')

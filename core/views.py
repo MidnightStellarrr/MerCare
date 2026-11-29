@@ -2,8 +2,12 @@ import datetime
 import uuid
 from functools import wraps
 from django.utils import timezone
+from decimal import Decimal
 
-from .forms import PharmacyProductForm
+from django.db.models import Count, DecimalField, F, Sum
+
+from .forms import (PharmacyProductForm, StoreProfileForm, LicenseRenewalForm,
+                    PayoutAccountForm, SETTLEMENT_PROVIDERS)
 from django.contrib.auth import (authenticate, get_user_model, login, logout, update_session_auth_hash)
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
@@ -18,7 +22,8 @@ from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from .models import Pharmacy, Customer, Order, Product, CartItem, WishlistItem, PharmacyProduct
+from .models import (Pharmacy, Customer, Order, Product, CartItem, WishlistItem,
+                    PharmacyProduct, Payout)
 User = get_user_model()
 
 T = 'registration/register_pharmacy/'
@@ -244,8 +249,8 @@ def step4(request):
 
         if p.get('provider') not in valid_providers.get(p.get('settlement_method'), set()):
             error = 'Please choose a valid settlement method and provider.'
-        elif not (p.get('rx_compliance') and p.get('merchant_terms')):
-            error = 'You must accept both agreements to continue.'
+        elif not p.get('merchant_terms'):
+            error = 'You must accept the Merchant Terms and Data Privacy Policy to continue.'
         elif proof and not valid_upload(proof):
             error = 'Proof must be a PDF, JPG, or PNG up to 5MB.'
         elif User.objects.filter(username=reg['email']).exists():
@@ -280,7 +285,6 @@ def step4(request):
                 account_name=p['account_name'].strip(),
                 account_number=p['account_number'].strip(),
                 payout_proof=save_upload(proof) if proof else '',
-                rx_compliance_agreed=True,
                 terms_agreed=True,
             )
 
@@ -577,3 +581,138 @@ def inventory_delete(request, item_id):
         item.delete()
         messages.success(request, f'{name} removed from your inventory.')
     return redirect('dashboard_inventory')
+
+# ---------- Pharmacy dashboard: orders, payouts, store profile ----------
+
+# action: (statuses it is allowed from, status it moves the order to)
+ORDER_ACTIONS = {
+    'complete': ({'to_pay_onsite', 'to_receive'}, 'completed'),
+    'ship': ({'to_deliver'}, 'to_receive'),
+    'cancel': ({'to_pay_onsite', 'to_deliver'}, 'cancelled'),
+}
+
+
+def pharmacy_sales_total(pharmacy):
+    """Sum of all completed orders for this pharmacy."""
+    total = (Order.objects
+             .filter(pharmacy=pharmacy, status='completed')
+             .aggregate(t=Sum(F('unit_price') * F('quantity'),
+                              output_field=DecimalField(max_digits=14, decimal_places=2)))['t'])
+    return total or Decimal('0')
+
+
+@pharmacy_required
+def dashboard_orders(request):
+    orders = Order.objects.filter(pharmacy=request.pharmacy)
+    counts = dict(orders.order_by().values_list('status').annotate(n=Count('pk')))
+    tabs = [(key, label, counts.get(key, 0)) for key, label in Order.STATUS]
+
+    status = request.GET.get('status', 'to_pay_onsite')
+    if status not in dict(Order.STATUS):
+        status = 'to_pay_onsite'
+
+    q = request.GET.get('q', '').strip()
+    if q:   # searching looks through every status
+        shown = orders.filter(order_number__icontains=q)
+    else:
+        shown = orders.filter(status=status)
+
+    return render(request, 'dashboard/orders.html', {
+        'active_page': 'orders',
+        'tabs': tabs,
+        'active_status': None if q else status,
+        'orders': shown.select_related('product', 'customer__user'),
+        'q': q,
+    })
+
+
+@pharmacy_required
+def order_update(request, order_id):
+    if request.method == 'POST':
+        order = get_object_or_404(Order, pk=order_id, pharmacy=request.pharmacy)
+        rule = ORDER_ACTIONS.get(request.POST.get('action'))
+
+        if rule and order.status in rule[0]:
+            order.status = rule[1]
+            if order.status == 'completed':
+                order.completed_at = timezone.now()
+            order.save(update_fields=['status', 'completed_at'])
+            messages.success(request, f'Order {order.order_number} updated: {order.get_status_display()}.')
+        else:
+            messages.error(request, 'That action is not available for this order.')
+
+    return redirect(safe_next(request, 'dashboard_orders'))
+
+
+@pharmacy_required
+def dashboard_payouts(request):
+    pharmacy = request.pharmacy
+    total_sales = pharmacy_sales_total(pharmacy)
+    paid_out = pharmacy.payouts.filter(status='paid').aggregate(t=Sum('amount'))['t'] or Decimal('0')
+
+    # The form edits a fresh copy, so an invalid attempt can't change what the page shows
+    fresh = Pharmacy.objects.get(pk=pharmacy.pk)
+    form = PayoutAccountForm(instance=fresh, user=request.user)
+
+    if request.method == 'POST':
+        form = PayoutAccountForm(request.POST, instance=fresh, user=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Payout details updated.')
+            return redirect('dashboard_payouts')
+
+    return render(request, 'dashboard/payouts.html', {
+        'active_page': 'payouts',
+        'total_sales': total_sales,
+        'paid_out': paid_out,
+        'balance': total_sales - paid_out,
+        'payouts': pharmacy.payouts.all()[:20],
+        'form': form,
+        'providers': SETTLEMENT_PROVIDERS,
+    })
+
+
+@pharmacy_required
+def dashboard_store(request):
+    pharmacy = request.pharmacy
+    fresh = Pharmacy.objects.get(pk=pharmacy.pk)   # forms edit this copy, not the page's pharmacy
+    initial = {'fullname': request.user.first_name}
+
+    store_form = StoreProfileForm(instance=fresh, initial=initial)
+    license_form = LicenseRenewalForm(
+        pharmacy=pharmacy,
+        initial={'lto_number': pharmacy.lto_number, 'lto_expiry': pharmacy.lto_expiry},
+    )
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'store':
+            store_form = StoreProfileForm(request.POST, instance=fresh, initial=initial)
+            if store_form.is_valid():
+                store_form.save()
+                request.user.first_name = store_form.cleaned_data['fullname']
+                request.user.save(update_fields=['first_name'])
+                messages.success(request, 'Store details updated.')
+                return redirect('dashboard_store')
+
+        elif action == 'license':
+            license_form = LicenseRenewalForm(request.POST, request.FILES, pharmacy=pharmacy)
+            if license_form.is_valid():
+                data = license_form.cleaned_data
+                pharmacy.lto_number = data['lto_number']
+                pharmacy.lto_expiry = data['lto_expiry']
+                new_copy = data.get('lto_copy')
+                if new_copy:
+                    pharmacy.lto_copy.save(f'{uuid.uuid4().hex}_{new_copy.name}', new_copy, save=False)
+                pharmacy.save()
+                messages.success(request, 'License details updated.')
+                return redirect('dashboard_store')
+
+    return render(request, 'dashboard/store.html', {
+        'active_page': 'store',
+        'pharmacy': pharmacy,
+        'lto_days_left': (pharmacy.lto_expiry - timezone.localdate()).days,
+        'store_form': store_form,
+        'license_form': license_form,
+    })

@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 class Category(models.Model):
     name = models.CharField(max_length=100)
@@ -65,13 +66,16 @@ class Pharmacy(models.Model):
     account_name = models.CharField(max_length=150)
     account_number = models.CharField(max_length=30)
     payout_proof = models.FileField(upload_to='pharmacy_docs/', blank=True)
-    rx_compliance_agreed = models.BooleanField(default=False)
     terms_agreed = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.name
+
+    @property
+    def masked_account_number(self):
+        return f'•••• {self.account_number[-4:]}' if self.account_number else ''
 
 class Customer(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='customer')
@@ -89,6 +93,7 @@ class Order(models.Model):
         ('to_deliver', 'To Deliver'),
         ('to_receive', 'To Receive'),
         ('returns', 'Returns'),
+        ('completed', 'Completed'),
         ('cancelled', 'Cancelled'),
     ]
     FULFILLMENT = [
@@ -105,6 +110,7 @@ class Order(models.Model):
     fulfillment = models.CharField(max_length=10, choices=FULFILLMENT, default='pickup')
     status = models.CharField(max_length=20, choices=STATUS, default='to_pay_onsite')
     created_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True) 
 
     class Meta:
         ordering = ['-created_at']
@@ -186,3 +192,28 @@ class PharmacyProduct(models.Model):
 
     def __str__(self):
         return f'{self.pharmacy.name}: {self.product.name}'
+
+    @property
+    def masked_account_number(self):
+        return f'•••• {self.account_number[-4:]}' if self.account_number else ''
+
+class Payout(models.Model):
+    STATUS = [('pending', 'Pending'), ('paid', 'Paid')]
+
+    pharmacy = models.ForeignKey(Pharmacy, on_delete=models.PROTECT, related_name='payouts')
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    reference = models.CharField(max_length=60, blank=True)
+    status = models.CharField(max_length=10, choices=STATUS, default='pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def save(self, *args, **kwargs):
+        if self.status == 'paid' and not self.paid_at:
+            self.paid_at = timezone.now()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f'{self.pharmacy.name}: ₱{self.amount}'

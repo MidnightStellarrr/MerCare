@@ -1,0 +1,129 @@
+{% extends 'dashboard/dashboard_base.html' %}
+{% block title %}Payouts{% endblock %}
+
+{% block dash_content %}
+
+    <div class="stat-grid stat-grid-3">
+        <div class="stat-card">
+            <p class="stat-label">Total Sales (completed orders)</p>
+            <p class="stat-value">₱{{ total_sales|floatformat:"2g" }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Paid Out</p>
+            <p class="stat-value">₱{{ paid_out|floatformat:"2g" }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Balance Due</p>
+            <p class="stat-value">₱{{ balance|floatformat:"2g" }}</p>
+        </div>
+    </div>
+
+    <!-- Payout history -->
+    <section class="panel">
+        <h2 class="panel-title">Payout History</h2>
+
+        {% if payouts %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Date</th><th>Reference</th><th>Amount</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for payout in payouts %}
+                            <tr>
+                                <td>{{ payout.created_at|date:"M j, Y" }}</td>
+                                <td>{{ payout.reference|default:"—" }}</td>
+                                <td>₱{{ payout.amount|floatformat:"2g" }}</td>
+                                <td><span class="badge badge-{{ payout.status }}">{{ payout.get_status_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-note">No payouts yet. They appear here once MerCare sends your first one.</p>
+        {% endif %}
+    </section>
+
+    <!-- Payout account -->
+    <section class="panel">
+        <h2 class="panel-title">Payout Account</h2>
+        <p class="summary-line">
+            Payouts go to <strong>{{ user.pharmacy.provider }}</strong>
+            {{ user.pharmacy.masked_account_number }}
+            ({{ user.pharmacy.account_name }}).
+        </p>
+
+        {% if form.non_field_errors %}
+            <div class="banner banner-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="{{ form.settlement_method.id_for_label }}">{{ form.settlement_method.label }}</label>
+                    {{ form.settlement_method }}
+                    {% for e in form.settlement_method.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+                <div class="field">
+                    <label for="{{ form.provider.id_for_label }}">Bank / e-wallet provider</label>
+                    {{ form.provider }}
+                    {% for e in form.provider.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="{{ form.account_name.id_for_label }}">{{ form.account_name.label }}</label>
+                    {{ form.account_name }}
+                    {% for e in form.account_name.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+                <div class="field">
+                    <label for="{{ form.account_number.id_for_label }}">{{ form.account_number.label }}</label>
+                    {{ form.account_number }}
+                    {% for e in form.account_number.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="{{ form.current_password.id_for_label }}">{{ form.current_password.label }}</label>
+                {{ form.current_password }}
+                {% for e in form.current_password.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+            </div>
+
+            <button type="submit" class="btn-solid">Update Payout Account</button>
+        </form>
+    </section>
+
+    {{ providers|json_script:"providers-data" }}
+    <script>
+        /* The provider list depends on the settlement method */
+        const PROVIDERS = JSON.parse(document.getElementById('providers-data').textContent);
+        const methodSelect = document.getElementById('{{ form.settlement_method.id_for_label }}');
+        const providerSelect = document.getElementById('{{ form.provider.id_for_label }}');
+
+        function fillProviders(selected) {
+            const options = PROVIDERS[methodSelect.value] || [];
+            providerSelect.innerHTML = '';
+
+            const placeholder = new Option('Select provider', '');
+            providerSelect.add(placeholder);
+
+            options.forEach(function (name) {
+                providerSelect.add(new Option(name, name));
+            });
+
+            if (selected && options.includes(selected)) {
+                providerSelect.value = selected;
+            } else if (options.length === 1) {
+                providerSelect.value = options[0];
+            }
+        }
+
+        methodSelect.addEventListener('change', function () { fillProviders(''); });
+        fillProviders('{{ form.provider.value|default:""|escapejs }}');
+    </script>
+
+{% endblock %}

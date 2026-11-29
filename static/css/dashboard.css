@@ -320,3 +320,168 @@
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+/* ---------- 10b. ORDERS, PAYOUTS & STORE PROFILE ---------- */
+
+/* Status tabs */
+.dash-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 20px;
+    padding: 4px;
+    background: #e3e3e3;
+    border-radius: 10px;
+}
+
+.dash-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    color: #888;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.dash-tab:hover {
+    color: #333;
+}
+
+.dash-tab.active {
+    background: #fff;
+    color: #000;
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.tab-count {
+    min-width: 18px;
+    padding: 1px 6px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.08);
+    font-size: 10px;
+    text-align: center;
+}
+
+.dash-tab.active .tab-count {
+    background: var(--dash-green);
+    color: #fff;
+}
+
+.panel-head .inv-search {
+    margin-bottom: 0;
+}
+
+/* Extra cell text, badges, buttons */
+.cell-sub {
+    display: block;
+    margin-top: 2px;
+    color: #888;
+    font-size: 11px;
+}
+
+.badge-completed,
+.badge-paid {
+    background: var(--dash-green-light);
+    color: var(--dash-green);
+}
+
+.badge-pending {
+    background: #fff3cd;
+    color: #8a6100;
+}
+
+.btn-pill-danger {
+    border: 1px solid var(--dash-red);
+    background: #fff;
+    color: var(--dash-red);
+}
+
+.btn-pill-danger:hover {
+    background: #fdecea;
+}
+
+.row-actions {
+    flex-wrap: wrap;
+}
+
+/* Payouts */
+.stat-grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.summary-line {
+    margin: 0 0 18px 0;
+    font-size: 13px;
+    color: #555;
+}
+
+/* Store profile */
+.sub-title {
+    margin: 24px 0 14px 0;
+    padding-top: 18px;
+    border-top: 1px solid #eee;
+    font-size: 15px;
+}
+
+.field-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: #777;
+}
+
+.doc-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.doc-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px;
+}
+
+.doc-list li:last-child {
+    border-bottom: none;
+}
+
+.doc-list a {
+    color: var(--dash-green);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.doc-list a:hover {
+    text-decoration: underline;
+}
+
+/* File inputs */
+.field input[type="file"] {
+    padding: 4px 6px;
+    color: #666;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.field input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 6px 14px;
+    border: none;
+    border-radius: 7px;
+    background: var(--dash-green-light);
+    color: var(--dash-green);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}

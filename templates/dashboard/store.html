@@ -1,0 +1,125 @@
+{% extends 'dashboard/dashboard_base.html' %}
+{% block title %}Store Profile{% endblock %}
+
+{% block dash_content %}
+
+    <!-- Store details -->
+    <section class="panel">
+        <h2 class="panel-title">Store Details</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="store">
+
+            <div class="field">
+                <label for="{{ store_form.name.id_for_label }}">{{ store_form.name.label }}</label>
+                {{ store_form.name }}
+                {% for e in store_form.name.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+            </div>
+
+            <div class="field">
+                <label for="{{ store_form.pharmacy_type.id_for_label }}">{{ store_form.pharmacy_type.label }}</label>
+                {{ store_form.pharmacy_type }}
+                {% for e in store_form.pharmacy_type.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="{{ store_form.street_address.id_for_label }}">{{ store_form.street_address.label }}</label>
+                    {{ store_form.street_address }}
+                    {% for e in store_form.street_address.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+                <div class="field">
+                    <label for="{{ store_form.location_pin.id_for_label }}">{{ store_form.location_pin.label }}</label>
+                    {{ store_form.location_pin }}
+                    {% for e in store_form.location_pin.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+            </div>
+
+            <h3 class="sub-title">Authorized Representative</h3>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="{{ store_form.fullname.id_for_label }}">{{ store_form.fullname.label }}</label>
+                    {{ store_form.fullname }}
+                    {% for e in store_form.fullname.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+                <div class="field">
+                    <label for="{{ store_form.role.id_for_label }}">{{ store_form.role.label }}</label>
+                    {{ store_form.role }}
+                    {% for e in store_form.role.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" value="{{ user.email }}" disabled>
+                    <small class="field-hint">Your email is your login, so it can't be changed here.</small>
+                </div>
+                <div class="field">
+                    <label for="{{ store_form.phone.id_for_label }}">{{ store_form.phone.label }}</label>
+                    {{ store_form.phone }}
+                    {% for e in store_form.phone.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+            </div>
+
+            <button type="submit" class="btn-solid">Save Changes</button>
+        </form>
+    </section>
+
+    <!-- License -->
+    <section class="panel">
+        <h2 class="panel-title">FDA License to Operate</h2>
+
+        {% if lto_days_left < 0 %}
+            <div class="banner banner-danger">Your license expired on {{ pharmacy.lto_expiry|date:"M j, Y" }}. Upload your renewed certificate below.</div>
+        {% elif lto_days_left <= 30 %}
+            <div class="banner banner-warn">Your license expires in {{ lto_days_left }} day{{ lto_days_left|pluralize }} ({{ pharmacy.lto_expiry|date:"M j, Y" }}).</div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="license">
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="{{ license_form.lto_number.id_for_label }}">{{ license_form.lto_number.label }}</label>
+                    {{ license_form.lto_number }}
+                    {% for e in license_form.lto_number.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+                <div class="field">
+                    <label for="{{ license_form.lto_expiry.id_for_label }}">{{ license_form.lto_expiry.label }}</label>
+                    {{ license_form.lto_expiry }}
+                    {% for e in license_form.lto_expiry.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="{{ license_form.lto_copy.id_for_label }}">{{ license_form.lto_copy.label }}</label>
+                {{ license_form.lto_copy }}
+                <small class="field-hint">Needed when you change the expiration date. PDF, JPG, or PNG, max 5MB.</small>
+                {% for e in license_form.lto_copy.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+            </div>
+
+            <button type="submit" class="btn-solid">Update License</button>
+        </form>
+
+        <h3 class="sub-title">Uploaded Documents</h3>
+        <ul class="doc-list">
+            <li>
+                <span>FDA LTO Certificate</span>
+                {% if pharmacy.lto_copy %}<a href="{{ pharmacy.lto_copy.url }}" target="_blank" rel="noopener">View</a>{% endif %}
+            </li>
+            <li>
+                <span>Pharmacist PRC ID</span>
+                {% if pharmacy.prc_id %}<a href="{{ pharmacy.prc_id.url }}" target="_blank" rel="noopener">View</a>{% endif %}
+            </li>
+            <li>
+                <span>Mayor's / Business Permit</span>
+                {% if pharmacy.business_permit %}<a href="{{ pharmacy.business_permit.url }}" target="_blank" rel="noopener">View</a>{% endif %}
+            </li>
+        </ul>
+    </section>
+
+{% endblock %}
