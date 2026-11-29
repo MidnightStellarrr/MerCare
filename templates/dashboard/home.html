@@ -1,0 +1,78 @@
+{% extends 'dashboard/dashboard_base.html' %}
+{% block title %}Overview{% endblock %}
+
+{% block dash_content %}
+
+    <!-- License warning -->
+    {% if lto_days_left < 0 %}
+        <div class="banner banner-danger">
+            <strong>Your FDA License to Operate expired on {{ user.pharmacy.lto_expiry|date:"M j, Y" }}.</strong>
+            Renew it as soon as possible so your store can stay listed.
+        </div>
+    {% elif lto_warning %}
+        <div class="banner banner-warn">
+            <strong>Your FDA License to Operate expires in {{ lto_days_left }} day{{ lto_days_left|pluralize }}</strong>
+            ({{ user.pharmacy.lto_expiry|date:"M j, Y" }}). Renew it before then.
+        </div>
+    {% endif %}
+
+    <!-- Stats -->
+    <div class="stat-grid">
+        <div class="stat-card">
+            <p class="stat-label">New Reservations</p>
+            <p class="stat-value">{{ new_reservations }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Total Orders</p>
+            <p class="stat-value">{{ total_orders }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Products Listed</p>
+            <p class="stat-value">{{ products_listed }}</p>
+        </div>
+        <div class="stat-card {% if low_stock_count %}stat-alert{% endif %}">
+            <p class="stat-label">Low / Out of Stock</p>
+            <p class="stat-value">{{ low_stock_count }}</p>
+        </div>
+    </div>
+
+    <!-- Recent reservations -->
+    <section class="panel">
+        <div class="panel-head">
+            <h2 class="panel-title">Recent Reservations</h2>
+            <a href="{% url 'inventory_add' %}" class="btn-pill">+ Add Product</a>
+        </div>
+
+        {% if recent_orders %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Product</th>
+                            <th>Customer</th>
+                            <th>Qty</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                            <tr>
+                                <td>{{ order.order_number }}</td>
+                                <td>{{ order.product.name }}</td>
+                                <td>{{ order.customer.user.first_name|default:order.customer.user.email }}</td>
+                                <td>{{ order.quantity }}</td>
+                                <td>₱{{ order.total|floatformat:"2g" }}</td>
+                                <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-note">No reservations yet. Add your products to Inventory so customers can find them.</p>
+        {% endif %}
+    </section>
+
+{% endblock %}

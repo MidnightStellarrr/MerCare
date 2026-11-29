@@ -1,0 +1,322 @@
+/* ===== PHARMACY DASHBOARD (extends account.css) ===== */
+
+.account-menu .soon {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eee;
+    color: #888;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* Headings row */
+.panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.panel-head .panel-title,
+.panel-head .section-title {
+    margin: 0;
+}
+
+/* License banners */
+.banner {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.banner-warn {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    color: #8a6100;
+}
+
+.banner-danger {
+    background: #fdecea;
+    border: 1px solid #f5b5b0;
+    color: #b71c1c;
+}
+
+/* Stat cards */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    padding: 18px;
+    border: 1px solid #ddd;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.stat-label {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    color: #777;
+}
+
+.stat-value {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.stat-alert {
+    border-color: #f5b5b0;
+    background: #fff6f5;
+}
+
+.stat-alert .stat-value {
+    color: #c62828;
+}
+
+/* Tables */
+.table-wrap {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.data-table th {
+    padding: 10px 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: #777;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+}
+
+.data-table td {
+    padding: 12px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table form {
+    margin: 0;
+}
+
+.empty-note {
+    margin: 0 0 14px 0;
+    font-size: 13px;
+    color: #777;
+}
+
+/* Badges */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #eee;
+    color: #555;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.badge-to_pay_onsite,
+.badge-low {
+    background: #fff3cd;
+    color: #8a6100;
+}
+
+.badge-to_deliver,
+.badge-to_receive {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+.badge-returns {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.badge-cancelled,
+.badge-out {
+    background: #fdecea;
+    color: #c62828;
+}
+
+/* Inventory */
+.inv-search {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.inv-search input {
+    flex: 1;
+    max-width: 360px;
+    padding: 9px 16px;
+    border: 1px solid #ccc;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.inv-search input:focus {
+    outline: none;
+    border-color: #2E7D32;
+}
+
+.prod-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.prod-cell small {
+    display: block;
+    margin-top: 2px;
+    color: #888;
+    font-size: 11px;
+}
+
+.prod-thumb {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #f4ede3;
+}
+
+.prod-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Available / Hidden switch */
+.toggle {
+    padding: 5px 14px;
+    border: 1px solid #ccc;
+    border-radius: 999px;
+    background: #f5f5f5;
+    color: #777;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.toggle.on {
+    border-color: #a5d6a7;
+    background: #e8f5e9;
+    color: #2E7D32;
+}
+
+.row-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    justify-content: flex-end;
+}
+
+.link-edit {
+    color: #2E7D32;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.link-edit:hover {
+    text-decoration: underline;
+}
+
+/* Forms (extra pieces on top of account.css) */
+.field select {
+    width: 100%;
+    padding: 10px 16px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.field select:focus {
+    outline: none;
+    border-color: #2E7D32;
+}
+
+.field select:disabled {
+    background: #f5f5f5;
+    color: #777;
+}
+
+.field-error {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: #c62828;
+}
+
+.check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.check-row label {
+    margin: 0;
+    font-weight: 400;
+}
+
+.field input[type="checkbox"] {
+    width: auto;
+    padding: 0;
+    accent-color: #2E7D32;
+}
+
+.form-buttons-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    padding: 11px 28px;
+    border: 1px solid #2E7D32;
+    border-radius: 999px;
+    color: #2E7D32;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.btn-ghost:hover {
+    background: #e8f5e9;
+}
+
+@media (max-width: 900px) {
+    .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

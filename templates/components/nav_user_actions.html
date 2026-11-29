@@ -46,7 +46,11 @@
             <span class="caret">▾</span>
         </button>
         <ul class="dropdown-menu">
-            <li><a href="{% url 'account_orders' %}">My Profile</a></li>
+            {% if user.pharmacy %}
+                <li><a href="{% url 'dashboard_home' %}">Dashboard</a></li>
+            {% else %}
+                <li><a href="{% url 'account_profile' %}">My Profile</a></li>
+            {% endif %}
             <li>
                 <form action="{% url 'logout' %}" method="POST">
                     {% csrf_token %}

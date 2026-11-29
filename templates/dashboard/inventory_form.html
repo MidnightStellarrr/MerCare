@@ -1,0 +1,51 @@
+{% extends 'dashboard/dashboard_base.html' %}
+{% block title %}{% if editing %}Edit Product{% else %}Add Product{% endif %}{% endblock %}
+
+{% block dash_content %}
+
+    <section class="panel">
+        <h2 class="panel-title">{% if editing %}Edit {{ item.product.name }}{% else %}Add a Product{% endif %}</h2>
+
+        {% if not editing and not form.fields.product.queryset.exists %}
+            <p class="empty-note">
+                Every product in the catalog is already in your inventory.
+                New products are added to the catalog by the MerCare team.
+            </p>
+            <a href="{% url 'dashboard_inventory' %}" class="btn-pill">Back to Inventory</a>
+        {% else %}
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="{{ form.product.id_for_label }}">Product</label>
+                    {{ form.product }}
+                    {% for e in form.product.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="{{ form.price.id_for_label }}">Your price (₱)</label>
+                        {{ form.price }}
+                        {% for e in form.price.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.stock.id_for_label }}">Stock on hand</label>
+                        {{ form.stock }}
+                        {% for e in form.stock.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="field check-row">
+                    {{ form.is_available }}
+                    <label for="{{ form.is_available.id_for_label }}">{{ form.is_available.label }}</label>
+                </div>
+
+                <div class="form-buttons-row">
+                    <a href="{% url 'dashboard_inventory' %}" class="btn-ghost">Cancel</a>
+                    <button type="submit" class="btn-solid">{% if editing %}Save Changes{% else %}Add Product{% endif %}</button>
+                </div>
+            </form>
+        {% endif %}
+    </section>
+
+{% endblock %}

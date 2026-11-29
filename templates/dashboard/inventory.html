@@ -1,0 +1,87 @@
+{% extends 'dashboard/dashboard_base.html' %}
+{% block title %}Inventory{% endblock %}
+
+{% block dash_content %}
+
+    <div class="panel-head">
+        <h2 class="section-title">Inventory</h2>
+        <a href="{% url 'inventory_add' %}" class="btn-pill">+ Add Product</a>
+    </div>
+
+    <form action="{% url 'dashboard_inventory' %}" method="GET" class="inv-search">
+        <input type="text" name="q" value="{{ q }}" placeholder="Search your products...">
+        <button type="submit" class="btn-pill">Search</button>
+    </form>
+
+    {% if items %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Visibility</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>
+                                <div class="prod-cell">
+                                    <div class="prod-thumb">
+                                        {% if item.product.image %}
+                                            <img src="{{ item.product.image.url }}" alt="">
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <strong>{{ item.product.name }}</strong>
+                                        <small>{{ item.product.sub_category }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>₱{{ item.price|floatformat:"2g" }}</td>
+                            <td>
+                                {{ item.stock }}
+                                {% if item.is_out %}
+                                    <span class="badge badge-out">Out of stock</span>
+                                {% elif item.is_low %}
+                                    <span class="badge badge-low">Low</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form action="{% url 'inventory_toggle' item.id %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="toggle {% if item.is_available %}on{% endif %}">
+                                        {% if item.is_available %}Available{% else %}Hidden{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                            <td>
+                                <div class="row-actions">
+                                    <a href="{% url 'inventory_edit' item.id %}" class="link-edit">Edit</a>
+                                    <form action="{% url 'inventory_delete' item.id %}" method="POST"
+                                          onsubmit="return confirm('Remove this product from your inventory?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="link-remove">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="orders-empty">
+            {% if q %}
+                <p>No products match "{{ q }}".</p>
+            {% else %}
+                <p>You haven't listed any products yet.</p>
+                <a href="{% url 'inventory_add' %}" class="btn-pill">Add Your First Product</a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+{% endblock %}

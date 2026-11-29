@@ -1,7 +1,9 @@
 import datetime
 import uuid
 from functools import wraps
+from django.utils import timezone
 
+from .forms import PharmacyProductForm
 from django.contrib.auth import (authenticate, get_user_model, login, logout, update_session_auth_hash)
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
@@ -16,8 +18,7 @@ from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from .models import Pharmacy, Customer, Order, Product, CartItem, WishlistItem
-
+from .models import Pharmacy, Customer, Order, Product, CartItem, WishlistItem, PharmacyProduct
 User = get_user_model()
 
 T = 'registration/register_pharmacy/'
@@ -72,6 +73,8 @@ def login_view(request):
             login(request, user)
             if not request.POST.get('remember'):
                 request.session.set_expiry(0)  # expires when the browser closes
+            if getattr(user, 'pharmacy', None):
+                return redirect('dashboard_home')
             return redirect('home')
 
         return render(request, 'registration/login.html',
@@ -283,7 +286,7 @@ def step4(request):
 
         login(request, user)
         request.session.pop('reg', None)
-        return redirect('home')  # swap for a merchant dashboard when you build one
+        return redirect('dashboard_home')  
 
     return render(request, T + 'step4.html')
 
@@ -471,3 +474,106 @@ def wishlist_toggle(request, product_id):
             item.delete()
             messages.success(request, f'{product.name} removed from your wishlist.')
     return redirect(safe_next(request, 'account_wishlist'))
+
+# ---------- Pharmacy dashboard ----------
+
+def pharmacy_required(view):
+    """Must be logged in AND own a pharmacy (customers are sent home)."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        pharmacy = getattr(request.user, 'pharmacy', None)
+        if pharmacy is None:
+            return redirect('home')
+        request.pharmacy = pharmacy
+        return view(request, *args, **kwargs)
+    return login_required(wrapper)
+
+
+@pharmacy_required
+def dashboard_home(request):
+    pharmacy = request.pharmacy
+    orders = Order.objects.filter(pharmacy=pharmacy)
+    stock = PharmacyProduct.objects.filter(pharmacy=pharmacy)
+    days_left = (pharmacy.lto_expiry - timezone.localdate()).days
+
+    return render(request, 'dashboard/home.html', {
+        'active_page': 'overview',
+        'new_reservations': orders.filter(status='to_pay_onsite').count(),
+        'total_orders': orders.count(),
+        'products_listed': stock.count(),
+        'low_stock_count': stock.filter(stock__lte=PharmacyProduct.LOW_STOCK).count(),
+        'recent_orders': orders.select_related('product', 'customer__user')[:5],
+        'lto_days_left': days_left,
+        'lto_warning': days_left <= 30,
+    })
+
+
+@pharmacy_required
+def dashboard_inventory(request):
+    q = request.GET.get('q', '').strip()
+    items = (PharmacyProduct.objects
+             .filter(pharmacy=request.pharmacy)
+             .select_related('product'))
+    if q:
+        items = items.filter(product__name__icontains=q)
+
+    return render(request, 'dashboard/inventory.html', {
+        'active_page': 'inventory',
+        'items': items,
+        'q': q,
+    })
+
+
+@pharmacy_required
+def inventory_add(request):
+    form = PharmacyProductForm(request.POST or None, pharmacy=request.pharmacy)
+
+    if request.method == 'POST' and form.is_valid():
+        item = form.save(commit=False)
+        item.pharmacy = request.pharmacy
+        item.save()
+        messages.success(request, f'{item.product.name} added to your inventory.')
+        return redirect('dashboard_inventory')
+
+    return render(request, 'dashboard/inventory_form.html', {
+        'active_page': 'inventory',
+        'form': form,
+        'editing': False,
+    })
+
+
+@pharmacy_required
+def inventory_edit(request, item_id):
+    item = get_object_or_404(PharmacyProduct, pk=item_id, pharmacy=request.pharmacy)
+    form = PharmacyProductForm(request.POST or None, instance=item, pharmacy=request.pharmacy)
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, f'{item.product.name} updated.')
+        return redirect('dashboard_inventory')
+
+    return render(request, 'dashboard/inventory_form.html', {
+        'active_page': 'inventory',
+        'form': form,
+        'editing': True,
+        'item': item,
+    })
+
+
+@pharmacy_required
+def inventory_toggle(request, item_id):
+    if request.method == 'POST':
+        item = get_object_or_404(PharmacyProduct, pk=item_id, pharmacy=request.pharmacy)
+        item.is_available = not item.is_available
+        item.save(update_fields=['is_available'])
+    return redirect('dashboard_inventory')
+
+
+@pharmacy_required
+def inventory_delete(request, item_id):
+    if request.method == 'POST':
+        item = get_object_or_404(PharmacyProduct, pk=item_id, pharmacy=request.pharmacy)
+        name = item.product.name
+        item.delete()
+        messages.success(request, f'{name} removed from your inventory.')
+    return redirect('dashboard_inventory')

@@ -159,3 +159,30 @@ class WishlistItem(models.Model):
 
     def __str__(self):
         return self.product.name
+
+class PharmacyProduct(models.Model):
+    LOW_STOCK = 10  # at or below this counts as "low"
+
+    pharmacy = models.ForeignKey(Pharmacy, on_delete=models.CASCADE, related_name='stock')
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='listings')
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    stock = models.PositiveIntegerField(default=0)
+    is_available = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['product__name']
+        constraints = [
+            models.UniqueConstraint(fields=['pharmacy', 'product'], name='unique_pharmacy_product'),
+        ]
+
+    @property
+    def is_out(self):
+        return self.stock == 0
+
+    @property
+    def is_low(self):
+        return 0 < self.stock <= self.LOW_STOCK
+
+    def __str__(self):
+        return f'{self.pharmacy.name}: {self.product.name}'
