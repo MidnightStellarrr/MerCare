@@ -276,3 +276,94 @@ body, html {
     border-radius: 8px;
     margin: 0 0 16px 0;
 }
+
+/* ===== SIGN UP POP-UP ===== */
+.signup-trigger {
+    padding: 0;
+    border: none;
+    background: none;
+    color: #2E7D32;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.signup-modal {
+    width: calc(100% - 32px);
+    max-width: 420px;
+    margin: auto;
+    padding: 0;
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.signup-modal::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.signup-box {
+    position: relative;
+    padding: 32px 24px 24px;
+    text-align: center;
+}
+
+.signup-box h2 {
+    margin: 0 0 6px;
+    color: #2E7D32;
+    font-size: 22px;
+}
+
+.signup-box > p {
+    margin: 0 0 20px;
+    color: #666;
+    font-size: 14px;
+}
+
+.signup-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 6px;
+    border: none;
+    background: none;
+    color: #666;
+    cursor: pointer;
+}
+
+.signup-box .signup-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 14px;
+    color: #222;
+    text-align: left;
+    text-decoration: none;
+}
+
+.signup-box .signup-option:hover,
+.signup-box .signup-option:focus-visible {
+    border-color: #2E7D32;
+    background: #f1f8e9;
+}
+
+.signup-option i {
+    color: #2E7D32;
+    font-size: 26px;
+}
+
+.signup-option strong {
+    display: block;
+    font-size: 14px;
+}
+
+.signup-option small {
+    display: block;
+    margin-top: 3px;
+    color: #666;
+    font-size: 12px;
+}
