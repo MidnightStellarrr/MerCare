@@ -18,7 +18,7 @@
             <a href="landingPage.html" class="nav-logo"></a>
             <ul class="nav-links">
                 <li><a href="{% url 'categoriesPage' %}">Categories</a></li>
-                <li><a href="#find-pharmacy">Find a Pharmacy</a></li>
+                <li><a href="{% url 'find_pharmacy' %}">Find a Pharmacy</a></li>
                 <li><a href="{% url 'about' %}">About</a></li>
                 <li><a href="{% url 'contact' %}">Contact</a></li>
             </ul>
@@ -50,7 +50,7 @@
         <!-- Mobile Menu -->
         <ul class="mobile-menu" id="mobileMenu">
             <li><a href="#how-it-works">How It Works</a></li>
-            <li><a href="#find-pharmacy">Find a Pharmacy</a></li>
+            <li><a href="{% url 'find_pharmacy' %}">Find a Pharmacy</a></li>
             <li><a href="#for-pharmacies">For Pharmacies</a></li>
             <li><a href="{% url 'about' %}">About</a></li>
             <li><a href="{% url 'contact' %}">Contact</a></li>
