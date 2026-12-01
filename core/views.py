@@ -44,7 +44,6 @@ MAX_SIZE = 5 * 1024 * 1024  # 5 MB
 def home(request):
     return render(request, 'landingPage.html')
 
-
 def buyable_listings():
     """What customers can buy: available, in stock, from pharmacies with a valid license."""
     return PharmacyProduct.objects.filter(

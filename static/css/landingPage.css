@@ -1492,3 +1492,20 @@ html, body {
 html { scroll-behavior: smooth; }
 
 #find-pharmacy { scroll-margin-top: 90px; }
+
+.products-grid .product-card[hidden] {
+    display: none !important;
+}
+
+/* Filtered view: cards sit side by side, centered */
+.products-grid.is-filtered {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+}
+
+.products-grid.is-filtered .product-card {
+    width: 272px;
+    max-width: 100%;
+}
