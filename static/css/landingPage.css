@@ -1488,3 +1488,7 @@ html, body {
         font-size: 28px;
     }
 }
+
+html { scroll-behavior: smooth; }
+
+#find-pharmacy { scroll-margin-top: 90px; }

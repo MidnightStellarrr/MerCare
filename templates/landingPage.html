@@ -124,7 +124,7 @@
                 <div class="hero-actions-wrapper">
                     <div class="hero-buttons">
                         <a href="{% url 'categoriesPage' %}" class="btn btn-outline-white">Browse Products</a>
-                        <a href="find-pharmacy.html" class="btn hero-btn-solid">Find a Pharmacy Near Me</a>
+                        <a href="{% url 'find_pharmacy' %}" class="btn hero-btn-solid">Find a Pharmacy Near Me</a>
                     </div>
                     
                     <a href="#how-it-works" class="play-link">
@@ -339,7 +339,7 @@
     </section>
 
     <!-- See Nearby Pharmacies Section -->
-    <section class="nearby-pharmacies-section">
+    <section class="nearby-pharmacies-section" id="find-pharmacy">
         <div class="nearby-container">
             
             <!-- Left Side: Interactive Map Container -->
@@ -354,7 +354,7 @@
                 <p class="nearby-description">
                     Find the closest pharmacy to your location. View their stock, compare prices, and get your medicines faster.
                 </p>
-                <a href="find-pharmacy.html" class="btn-find-pharmacies">See Pharmacies</a>
+                <a href="{% url 'find_pharmacy' %}" class="btn-find-pharmacies">See Pharmacies</a>
             </div>
 
         </div>

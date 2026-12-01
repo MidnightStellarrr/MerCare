@@ -1,0 +1,36 @@
+body { margin: 0; font-family: Arial, sans-serif; color: #222; }
+
+.finder { max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; }
+.finder-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.finder-header h1 { margin: 0; font-size: 26px; }
+.finder-header p { color: #777; font-size: 13px; }
+
+.finder-layout { display: grid; grid-template-columns: 360px 1fr; gap: 20px; }
+#pharmacy-list { height: 560px; overflow-y: auto; }
+#finder-map { height: 560px; border: 1px solid #ddd; border-radius: 16px; z-index: 0; }
+
+.pharmacy-card { margin-bottom: 14px; padding: 16px; border: 1px solid #ddd; border-radius: 16px; }
+.pharmacy-card h2 { margin: 0 0 6px; font-size: 16px; }
+.pharmacy-card p { margin: 5px 0; font-size: 12px; }
+.pharmacy-card strong { color: #2E7D32; font-size: 12px; }
+
+.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; }
+#locate-btn, .card-actions button, .card-actions a {
+    padding: 8px 14px;
+    border: 1px solid #2E7D32;
+    border-radius: 999px;
+    background: #fff;
+    color: #2E7D32;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+.card-actions a { background: #2E7D32; color: #fff; }
+
+@media (max-width: 800px) {
+    .finder-layout { grid-template-columns: 1fr; }
+    #finder-map { order: -1; height: 320px; }
+    #pharmacy-list { height: auto; }
+}

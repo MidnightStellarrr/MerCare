@@ -19,7 +19,10 @@
             <p class="search-message">{{ message }}</p>
         {% endfor %}
 
-        {% if q %}
+        {% if selected_pharmacy %}
+            <h1>Products from {{ selected_pharmacy.name }}</h1>
+            <p class="search-count">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}</p>
+        {% elif q %}
             <h1>Results for “{{ q }}”</h1>
             <p class="search-count">{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }}</p>
         {% else %}
@@ -70,7 +73,7 @@
                     </div>
                 </article>
             {% empty %}
-                {% if q %}
+                {% if q or selected_pharmacy %}
                     <p>No available products matched. Try a shorter or different word.</p>
                 {% endif %}
             {% endfor %}
@@ -79,11 +82,11 @@
         {% if page_obj.paginator.num_pages > 1 %}
             <nav class="search-pages">
                 {% if page_obj.has_previous %}
-                    <a href="?q={{ q|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>
+                    <a href="?{{ qs }}&page={{ page_obj.previous_page_number }}">Previous</a>
                 {% endif %}
                 <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
                 {% if page_obj.has_next %}
-                    <a href="?q={{ q|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>
+                    <a href="?{{ qs }}&page={{ page_obj.next_page_number }}">Next</a>
                 {% endif %}
             </nav>
         {% endif %}

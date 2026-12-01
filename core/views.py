@@ -67,9 +67,15 @@ def categoriesPage(request):
 
 def search_products(request):
     q = request.GET.get('q', '').strip()[:100]
+    pharmacy_id = request.GET.get('pharmacy', '')
+    selected_pharmacy = None
+    if pharmacy_id.isdecimal():
+        selected_pharmacy = get_object_or_404(Pharmacy, pk=pharmacy_id)
 
-    if q:
+    if q or selected_pharmacy:
         listings = buyable_listings().select_related('product__category', 'pharmacy')
+        if selected_pharmacy:
+            listings = listings.filter(pharmacy=selected_pharmacy)
 
         # Every word typed must match at least one of these fields
         for word in q.split():
@@ -85,6 +91,9 @@ def search_products(request):
 
     page_obj = Paginator(listings, 12).get_page(request.GET.get('page'))
 
+    params = request.GET.copy()
+    params.pop('page', None)
+
     customer = getattr(request.user, 'customer', None)
     wished_ids = set(customer.wishlist_items.values_list('product_id', flat=True)) if customer else set()
 
@@ -96,6 +105,8 @@ def search_products(request):
 
     return render(request, 'search_results.html', {
         'q': q,
+        'selected_pharmacy': selected_pharmacy,
+        'qs': params.urlencode(),
         'page_obj': page_obj,
         'wished_ids': wished_ids,
     })
@@ -1061,3 +1072,34 @@ def cancel_order(request, order_id):
         if changed:
             messages.success(request, 'Reservation cancelled.')
     return redirect('account_orders')
+
+def find_pharmacy(request):
+    pharmacies = (Pharmacy.objects
+                    .filter(lto_expiry__gte=timezone.localdate(),
+                            latitude__isnull=False, longitude__isnull=False)
+                    .annotate(product_count=Count(
+                        'stock', filter=Q(stock__is_available=True, stock__stock__gt=0)))
+                    .order_by('name'))
+
+    pharmacy_data = [{
+        'name': p.name,
+        'address': p.street_address,
+        'phone': p.phone,
+        'lat': float(p.latitude),
+        'lon': float(p.longitude),
+        'delivery': p.offers_delivery,
+        'radius': float(p.delivery_radius_km),
+        'count': p.product_count,
+        'url': f"{reverse('search')}?pharmacy={p.id}",
+    } for p in pharmacies]
+
+    # A logged-in customer's saved pin is the backup if the browser can't share a location
+    customer = getattr(request.user, 'customer', None)
+    saved_location = None
+    if customer and customer.latitude is not None and customer.longitude is not None:
+        saved_location = [float(customer.latitude), float(customer.longitude)]
+
+    return render(request, 'find_pharmacy.html', {
+        'pharmacy_data': pharmacy_data,
+        'saved_location': saved_location,
+    })
