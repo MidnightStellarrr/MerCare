@@ -8,6 +8,7 @@ from django.db.models import F
 from django.http import JsonResponse
 from django.urls import reverse
 from .services import delivery_check, geocode
+from django.db.models import Q
 
 from django.db.models import Count, DecimalField, F, Sum
 
@@ -63,6 +64,41 @@ def categoriesPage(request):
     counts = {row['product__category__slug'].replace('-', '_'): row['total'] for row in rows}
 
     return render(request, 'categoriesPage.html', {'counts': counts})
+
+def search_products(request):
+    q = request.GET.get('q', '').strip()[:100]
+
+    if q:
+        listings = buyable_listings().select_related('product__category', 'pharmacy')
+
+        # Every word typed must match at least one of these fields
+        for word in q.split():
+            listings = listings.filter(
+                Q(product__name__icontains=word)
+                | Q(product__sub_category__icontains=word)
+                | Q(product__category__name__icontains=word)
+                | Q(pharmacy__name__icontains=word)
+            )
+        listings = listings.order_by('product__name', 'price', 'pk')
+    else:
+        listings = PharmacyProduct.objects.none()
+
+    page_obj = Paginator(listings, 12).get_page(request.GET.get('page'))
+
+    customer = getattr(request.user, 'customer', None)
+    wished_ids = set(customer.wishlist_items.values_list('product_id', flat=True)) if customer else set()
+
+    for listing in page_obj:
+        if customer and listing.pharmacy.offers_delivery:
+            ok, km, _ = delivery_check(listing.pharmacy, customer)
+            listing.delivery_status = 'in' if ok else ('out' if km is not None else '')
+            listing.delivery_km = km
+
+    return render(request, 'search_results.html', {
+        'q': q,
+        'page_obj': page_obj,
+        'wished_ids': wished_ids,
+    })
 
 
 def parse_price(value):

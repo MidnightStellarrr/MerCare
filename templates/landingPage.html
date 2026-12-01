@@ -85,14 +85,15 @@
         <div class="hero-container">
             
             <div class="hero-search">
-                <form class="search-form" action="search.html" method="get">
+                <form class="search-form" action="{% url 'search' %}" method="get">
                     <i class="bi bi-search search-icon"></i>
                     <input 
                         type="text" 
                         name="q" 
                         class="search-input" 
                         placeholder="Search for medicines, pharmacies..."
-                        aria-label="Search">
+                        aria-label="Search"
+                        maxlength="100" required>
                     <button type="submit" class="search-btn">Search</button>
                 </form>
             </div> 
