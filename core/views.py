@@ -221,6 +221,8 @@ def category_detail(request, category_slug):
 # ---------- Login / logout ----------
 
 def login_view(request):
+    next_url = request.POST.get('next') or request.GET.get('next', '')
+
     if request.method == 'POST':
         email = request.POST.get('email', '').strip().lower()
         user = authenticate(request, username=email, password=request.POST.get('password', ''))
@@ -231,7 +233,25 @@ def login_view(request):
                 request.session.set_expiry(0)  # expires when the browser closes
             if getattr(user, 'pharmacy', None):
                 return redirect('dashboard_home')
-            return redirect('home')
+            return redirect(safe_next(request, 'home'))
+
+        return render(request, 'registration/login.html',
+                        {'error': 'Incorrect email or password.', 'email': email, 'next': next_url})
+
+    return render(request, 'registration/login.html', {'next': next_url})
+
+def login_view(request):
+    if request.method == 'POST':
+        email = request.POST.get('email', '').strip().lower()
+        user = authenticate(request, username=email, password=request.POST.get('password', ''))
+
+        if user is not None:
+            login(request, user)
+            if not request.POST.get('remember'):
+                request.session.set_expiry(0)  # expires when the browser closes
+            if getattr(user, 'pharmacy', None):
+                return redirect('dashboard_home')
+            return redirect(safe_next(request, 'home'))
 
         return render(request, 'registration/login.html',
                     {'error': 'Incorrect email or password.', 'email': email})

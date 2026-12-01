@@ -1,0 +1,67 @@
+.prompt-modal {
+    width: calc(100% - 32px);
+    max-width: 400px;
+    margin: auto;
+    padding: 0;
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.prompt-modal::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.prompt-box {
+    position: relative;
+    padding: 32px 24px 24px;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.prompt-box h2 {
+    margin: 0 0 8px;
+    color: #2E7D32;
+    font-size: 22px;
+}
+
+.prompt-box p {
+    margin: 0 0 20px;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.prompt-close {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    padding: 4px 8px;
+    border: none;
+    background: none;
+    color: #666;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.prompt-btn {
+    display: block;
+    box-sizing: border-box;
+    margin-top: 10px;
+    padding: 12px 16px;
+    border: 2px solid #2E7D32;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.prompt-btn.solid {
+    background: #2E7D32;
+    color: #fff;
+}
+
+.prompt-btn.outline {
+    background: #fff;
+    color: #2E7D32;
+}

@@ -1,0 +1,39 @@
+{% load static %}
+{% if not user.is_authenticated %}
+<link rel="stylesheet" href="{% static 'css/login_prompt.css' %}">
+
+<dialog class="prompt-modal" id="loginPrompt" aria-labelledby="loginPromptTitle">
+    <div class="prompt-box">
+        <button type="button" class="prompt-close" id="closePrompt" aria-label="Close">&times;</button>
+
+        <h2 id="loginPromptTitle">Log in to continue</h2>
+        <p id="promptText">You need to log in first.</p>
+
+        <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="prompt-btn solid">Log In</a>
+        <a href="{% url 'registerCustomer' %}" class="prompt-btn outline">Don't have an account? Sign up</a>
+    </div>
+</dialog>
+
+<script>
+    (function () {
+        const modal = document.getElementById('loginPrompt');
+        const text = document.getElementById('promptText');
+        const messages = {
+            cart: 'You need to log in first to add items to your cart.',
+            wishlist: 'You need to log in first to save items to your wishlist.'
+        };
+
+        // Any form marked data-login-required opens the pop-up instead of submitting
+        document.querySelectorAll('form[data-login-required]').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                text.textContent = messages[form.dataset.loginRequired] || 'You need to log in first.';
+                modal.showModal();
+            });
+        });
+
+        document.getElementById('closePrompt').addEventListener('click', function () { modal.close(); });
+        modal.addEventListener('click', function (e) { if (e.target === modal) modal.close(); });
+    })();
+</script>
+{% endif %}

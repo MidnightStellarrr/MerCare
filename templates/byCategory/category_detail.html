@@ -322,14 +322,16 @@
 
                                     {% if not user.pharmacy %}
                                         <div class="product-actions">
-                                            <form action="{% url 'wishlist_toggle' listing.product_id %}" method="POST">
+                                            <form action="{% url 'wishlist_toggle' listing.product_id %}" method="POST"
+                                                {% if not user.is_authenticated %}data-login-required="wishlist"{% endif %}>
                                                 {% csrf_token %}
                                                 <input type="hidden" name="next" value="{{ request.get_full_path }}">
                                                 <button type="submit" class="wishlist-btn" title="Wishlist">
                                                     <i class="bi {% if listing.product_id in wished_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
                                                 </button>
                                             </form>
-                                            <form action="{% url 'cart_add' listing.id %}" method="POST">
+                                            <form action="{% url 'cart_add' listing.id %}" method="POST"
+                                                {% if not user.is_authenticated %}data-login-required="cart"{% endif %}>
                                                 {% csrf_token %}
                                                 <input type="hidden" name="next" value="{{ request.get_full_path }}">
                                                 <button type="submit" class="add-btn" title="Add to Cart"><i class="bi bi-cart-plus"></i></button>
@@ -390,6 +392,7 @@
 
     </main>
     {% include 'components/footer.html' %}
+    {% include 'components/login_prompt.html' %}
 
 <script>
     const filterForm = document.getElementById('filter-form');

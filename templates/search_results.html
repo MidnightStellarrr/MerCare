@@ -54,22 +54,22 @@
                     {% endif %}
 
                     <div class="search-actions">
-                        {% if user.customer %}
-                            <form action="{% url 'cart_add' listing.id %}" method="POST">
-                                {% csrf_token %}
-                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                                <button type="submit" class="add-btn">Add to Cart</button>
-                            </form>
-                            <form action="{% url 'wishlist_toggle' listing.product.id %}" method="POST">
-                                {% csrf_token %}
-                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                                <button type="submit" class="heart-btn" aria-label="Toggle wishlist">
-                                    <i class="bi {% if listing.product.id in wished_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
-                                </button>
-                            </form>
-                        {% elif not user.is_authenticated %}
-                            <a href="{% url 'login' %}" class="add-btn">Log in to order</a>
-                        {% endif %}
+                    {% if user.customer or not user.is_authenticated %}
+                        <form action="{% url 'cart_add' listing.id %}" method="POST"
+                            {% if not user.is_authenticated %}data-login-required="cart"{% endif %}>
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="add-btn">Add to Cart</button>
+                        </form>
+                        <form action="{% url 'wishlist_toggle' listing.product.id %}" method="POST"
+                            {% if not user.is_authenticated %}data-login-required="wishlist"{% endif %}>
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="heart-btn" aria-label="Toggle wishlist">
+                                <i class="bi {% if listing.product.id in wished_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                            </button>
+                        </form>
+                    {% endif %}
                     </div>
                 </article>
             {% empty %}
@@ -93,5 +93,6 @@
     </main>
 
     {% include 'components/footer.html' %}
+    {% include 'components/login_prompt.html' %}
 </body>
 </html>
