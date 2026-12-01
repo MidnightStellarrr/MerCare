@@ -21,6 +21,9 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
+    created_by = models.ForeignKey('Pharmacy', null=True, blank=True,
+                                    on_delete=models.SET_NULL, related_name='created_products')
+
 class Pharmacy(models.Model):
     ROLES = [
         ('owner', 'Owner'),
@@ -135,18 +138,24 @@ class Order(models.Model):
 class CartItem(models.Model):
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='cart_items')
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='cart_items')
+    listing = models.ForeignKey('PharmacyProduct', null=True, blank=True,
+                                on_delete=models.CASCADE, related_name='cart_items')
     quantity = models.PositiveIntegerField(default=1)
     added_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['-added_at']
         constraints = [
-            models.UniqueConstraint(fields=['customer', 'product'], name='unique_cart_item'),
+            models.UniqueConstraint(fields=['customer', 'listing'], name='unique_cart_listing'),
         ]
 
     @property
+    def unit_price(self):
+        return self.listing.price if self.listing_id else self.product.price
+
+    @property
     def subtotal(self):
-        return self.product.price * self.quantity
+        return self.unit_price * self.quantity
 
     def __str__(self):
         return f'{self.product.name} x{self.quantity}'
@@ -189,6 +198,12 @@ class PharmacyProduct(models.Model):
     @property
     def is_low(self):
         return 0 < self.stock <= self.LOW_STOCK
+
+    @property
+    def can_edit_product(self):
+        """A pharmacy may edit a product's details only if it created it and nobody else sells it."""
+        return (self.product.created_by_id == self.pharmacy_id
+                and self.product.listings.count() == 1)
 
     def __str__(self):
         return f'{self.pharmacy.name}: {self.product.name}'

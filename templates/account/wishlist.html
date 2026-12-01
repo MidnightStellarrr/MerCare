@@ -30,11 +30,16 @@
                         <span class="wish-rating">★ {{ item.product.rating }}</span>
                     </div>
 
-                    <form action="{% url 'cart_add' item.product.id %}" method="POST">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{{ request.path }}">
-                        <button type="submit" class="btn-pill">Add to Cart</button>
-                    </form>
+                    {% if item.best %}
+                        <form action="{% url 'cart_add' item.best.id %}" method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <button type="submit" class="btn-pill">Add to Cart · ₱{{ item.best.price|floatformat:"2g" }}</button>
+                        </form>
+                        <small class="field-hint">Cheapest at {{ item.best.pharmacy.name }}</small>
+                    {% else %}
+                        <small class="field-hint">Currently unavailable</small>
+                    {% endif %}
                 </article>
             {% endfor %}
         </div>

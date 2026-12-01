@@ -5,7 +5,10 @@
 
     <div class="panel-head">
         <h2 class="section-title">Inventory</h2>
-        <a href="{% url 'inventory_add' %}" class="btn-pill">+ Add Product</a>
+        <div class="head-actions">
+            <a href="{% url 'product_new' %}" class="btn-pill">+ New Product</a>
+            <a href="{% url 'inventory_add' %}" class="btn-pill btn-pill-outline">Add from Catalog</a>
+        </div>
     </div>
 
     <form action="{% url 'dashboard_inventory' %}" method="GET" class="inv-search">
@@ -60,9 +63,12 @@
                             </td>
                             <td>
                                 <div class="row-actions">
+                                    {% if item.can_edit_product %}
+                                        <a href="{% url 'product_edit' item.id %}" class="link-edit">Edit Details</a>
+                                    {% endif %}
                                     <a href="{% url 'inventory_edit' item.id %}" class="link-edit">Edit</a>
                                     <form action="{% url 'inventory_delete' item.id %}" method="POST"
-                                          onsubmit="return confirm('Remove this product from your inventory?');">
+                                        onsubmit="return confirm('Remove this product from your inventory?');">
                                         {% csrf_token %}
                                         <button type="submit" class="link-remove">Delete</button>
                                     </form>
@@ -79,7 +85,7 @@
                 <p>No products match "{{ q }}".</p>
             {% else %}
                 <p>You haven't listed any products yet.</p>
-                <a href="{% url 'inventory_add' %}" class="btn-pill">Add Your First Product</a>
+                <a href="{% url 'product_new' %}" class="btn-pill">Add Your First Product</a>
             {% endif %}
         </div>
     {% endif %}

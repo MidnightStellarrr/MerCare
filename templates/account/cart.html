@@ -19,8 +19,11 @@
 
                         <div class="cart-info">
                             <h3>{{ item.product.name }}</h3>
-                            <p class="cart-sub">{{ item.product.sub_category }}</p>
-                            <p class="cart-price">₱{{ item.product.price|floatformat:"2g" }}</p>
+                            <p class="cart-sub">
+                                {{ item.product.sub_category }}
+                                {% if item.listing %}· {{ item.listing.pharmacy.name }}{% endif %}
+                            </p>
+                            <p class="cart-price">₱{{ item.unit_price|floatformat:"2g" }}</p>
                         </div>
 
                         <form action="{% url 'cart_update' item.id %}" method="POST" class="qty-form">

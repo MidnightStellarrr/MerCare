@@ -3,8 +3,9 @@ import re
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from decimal import Decimal
 
-from .models import Pharmacy, PharmacyProduct, Product
+from .models import Category, Pharmacy, PharmacyProduct, Product
 
 SETTLEMENT_PROVIDERS = {
     'bank_transfer': ['BDO', 'BPI', 'Metrobank', 'UnionBank', 'Landbank'],
@@ -132,3 +133,77 @@ class PayoutAccountForm(forms.ModelForm):
         if method and provider and provider not in SETTLEMENT_PROVIDERS.get(method, []):
             self.add_error('provider', 'This provider is not available for the selected settlement method.')
         return cleaned
+
+IMAGE_TYPES = {'image/jpeg', 'image/png', 'image/webp'}
+IMAGE_MAX = 2 * 1024 * 1024  # 2 MB
+
+
+def check_product_image(image):
+    content_type = getattr(image, 'content_type', None)
+    if content_type is None:        # the image that's already saved, nothing new uploaded
+        return image
+    if content_type not in IMAGE_TYPES:
+        raise ValidationError('Upload a JPG, PNG, or WebP image.')
+    if image.size > IMAGE_MAX:
+        raise ValidationError('The image must be 2MB or smaller.')
+    return image
+
+
+def check_product_name(name, exclude_pk=None):
+    name = ' '.join(name.split())
+    clash = Product.objects.filter(name__iexact=name)
+    if exclude_pk:
+        clash = clash.exclude(pk=exclude_pk)
+    if clash.exists():
+        raise ValidationError(
+            'A product with this name is already in the catalog. '
+            'Use "Add from Catalog" and pick it from the list instead.')
+    return name
+
+
+class NewProductForm(forms.Form):
+    category = forms.ModelChoiceField(queryset=Category.objects.order_by('name'),
+                                    empty_label='Select a category')
+    name = forms.CharField(max_length=200, label='Product name')
+    sub_category = forms.CharField(max_length=100, label='Sub-category')
+    image = forms.ImageField(label='Product photo')
+    price = forms.DecimalField(max_digits=10, decimal_places=2,
+                                min_value=Decimal('0.01'), label='Your price (₱)')
+    stock = forms.IntegerField(min_value=0, initial=0, label='Stock on hand')
+    is_available = forms.BooleanField(required=False, initial=True,
+                                    label='Show this product to customers')
+
+    def clean_name(self):
+        return check_product_name(self.cleaned_data['name'])
+
+    def clean_image(self):
+        return check_product_image(self.cleaned_data['image'])
+
+    def save(self, pharmacy):
+        d = self.cleaned_data
+        product = Product.objects.create(
+            category=d['category'], name=d['name'], sub_category=d['sub_category'],
+            price=d['price'], image=d['image'], rating=0, created_by=pharmacy,
+        )
+        return PharmacyProduct.objects.create(
+            pharmacy=pharmacy, product=product, price=d['price'],
+            stock=d['stock'], is_available=d['is_available'],
+        )
+
+
+class ProductDetailsForm(forms.ModelForm):
+    class Meta:
+        model = Product
+        fields = ['category', 'name', 'sub_category', 'image']
+        widgets = {'image': forms.FileInput}
+        labels = {'sub_category': 'Sub-category', 'name': 'Product name', 'image': 'Product photo'}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['category'].queryset = Category.objects.order_by('name')
+
+    def clean_name(self):
+        return check_product_name(self.cleaned_data['name'], self.instance.pk)
+
+    def clean_image(self):
+        return check_product_image(self.cleaned_data['image'])

@@ -5,6 +5,9 @@
 
     <section class="panel">
         <h2 class="panel-title">{% if editing %}Edit {{ item.product.name }}{% else %}Add a Product{% endif %}</h2>
+        {% if not editing %}
+            <p class="empty-note">Can't find it in the list? <a href="{% url 'product_new' %}">Create a new product</a>.</p>
+        {% endif %}
 
         {% if not editing and not form.fields.product.queryset.exists %}
             <p class="empty-note">

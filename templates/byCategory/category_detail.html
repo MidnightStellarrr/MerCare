@@ -35,6 +35,22 @@
                 style="background-image: url('/static/images/painRelief-byCat/painRellief_Promo.jpg');"
             {% elif category_slug == 'maternity-care' %}
                 style="background-image: url('/static/images/maternalCare-byCat/maternalCare.jpg');"
+            {% elif category_slug == 'vitamins' %}
+                style="background-image: url('/static/images/categories/vitamins-byCat/vitamin_promo.jpg');"
+            {% elif category_slug == 'first-aid' %}
+                style="background-image: url('/static/images/categories/firstAid-byCat/firstAid_promo.jpg');"
+            {% elif category_slug == 'personal-care' %}
+                style="background-image: url('/static/images/categories/personnalCare-byCat/personalCare_promo.jpg');"
+            {% elif category_slug == 'oral-care' %}
+                style="background-image: url('/static/images/categories/oralCare-byCate/oralCare_promo.jpg');"
+            {% elif category_slug == 'medical-equipment' %}
+                style="background-image: url('/static/images/categories/medEquip-byCat/medicalEqiup_promo.jpg');"
+            {% elif category_slug == 'eye-ear-care' %}
+                style="background-image: url('/static/images/categories/eyeEar-byCat/eyeEar_promo.jpg');"
+            {% elif category_slug == 'sports-nutrition' %}
+                style="background-image: url('/static/images/categories/sports-byCat/sports_promo.jpg');"
+            {% elif category_slug == 'senior-care' %}
+                style="background-image: url('/static/images/categories/senior-byCat/senior_promo.jpg');"
             {% endif %}
         >
             <div class="maternity-promo-content">
@@ -43,12 +59,42 @@
                     <h2 class="maternity-promo-title">Fast Relief<br>When You Need It</h2>
                     <p class="maternity-promo-subtitle">Up to 15% off on pain relievers and fever reducers.</p>
                     <a href="#" class="maternity-promo-btn">Shop Pain Relief</a>
-                    
                 {% elif category_slug == 'maternity-care' %}
                     <h2 class="maternity-promo-title">Everything for Mom<br>& Baby</h2>
                     <p class="maternity-promo-subtitle">Up to 25% off on diapers, wipes, and maternity essentials.</p>
                     <a href="#" class="maternity-promo-btn">Shop Baby & Maternity</a>
-                    
+                {% elif category_slug == 'vitamins' %}
+                    <h2 class="maternity-promo-title">Fuel your health,<br>every day.</h2>
+                    <p class="maternity-promo-subtitle">Find trusted vitamins and supplements from verified local pharmacies.</p>
+                    <a href="#" class="maternity-promo-btn">Shop Vitamins</a>
+                {% elif category_slug == 'first-aid' %}
+                    <h2 class="maternity-promo-title">Quick care for<br>everyday wounds.</h2>
+                    <p class="maternity-promo-subtitle">Keep your home and family ready for the unexpected.</p>
+                    <a href="#" class="maternity-promo-btn">Shop Pain Relief</a>
+                {% elif category_slug == 'personal-care' %}
+                    <h2 class="maternity-promo-title">Feel fresh,<br>Look Good</h2>
+                    <p class="maternity-promo-subtitle">Everything you need for your daily routine.</p>
+                    <a href="#" class="maternity-promo-btn">Shop Personal Care</a>
+                {% elif category_slug == 'oral-care' %}
+                    <h2 class="maternity-promo-title">Keep your smile bright<br>and healthy.</h2>
+                    <p class="maternity-promo-subtitle">Up to 30% OFF on toothpaste, mouthwash, and dental essentials from verified pharmacies.</p>
+                    <a href="#" class="maternity-promo-btn">Shop Oral Care</a>
+                {% elif category_slug == 'medical-equipment' %}
+                    <h2 class="maternity-promo-title">Health monitoring<br> made easy.</h2>
+                    <p class="maternity-promo-subtitle">Save up to 25% on blood pressure monitors, thermometers, and pulse oximeters.</p>
+                    <a href="#" class="maternity-promo-btn">Shop Medical Equipment</a>
+                {% elif category_slug == 'eye-ear-care' %}
+                    <h2 class="maternity-promo-title">Clear Vision, Clear Hearing,<br> Clear Savings.</h2>
+                    <p class="maternity-promo-subtitle">From screen-time relief to ear hygiene — get the essentials you need at prices you'll love.</p>
+                    <a href="#" class="maternity-promo-btn">Shop Eye Care</a>
+                {% elif category_slug == 'sports-nutrition' %}
+                    <h2 class="maternity-promo-title">Fuel Your Fitness.<br>Beat Your Best.</h2>
+                    <p class="maternity-promo-subtitle">Get up to 20% OFF on protein powders, electrolytes, and recovery supplements.</p>
+                    <a href="#" class="maternity-promo-btn">Shop Sports Nutrition</a>
+                {% elif category_slug == 'senior-care' %}
+                    <h2 class="maternity-promo-title">Care for the Ones<br>Who Cared for Us.</h2>
+                    <p class="maternity-promo-subtitle">Explore senior health essentials — from mobility aids to daily supplements — with special partner discounts.</p>
+                    <a href="#" class="maternity-promo-btn">Shop Senior Care</a>
                 {% else %}
                     <!-- Fallback for the other 8 categories if you haven't added images yet -->
                     <h2 class="maternity-promo-title">Shop {{ category_title }}</h2>
@@ -102,123 +148,224 @@
                         <div class="top-seller-img-wrap"><img src="{% static 'images/painRelief-byCat/Patch_topSeller.jpg' %}" alt="Patch"></div>
                         <h3 class="top-seller-label">Customer Favorite</h3>
                     </a>
+
+                {% elif category_slug == 'vitamins' %}
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/vitamins-byCat/Fern-C_topSeller.jpg' %}" alt="Biogesic"></div>
+                        <h3 class="top-seller-label">Best Seller</h3>
+                    </a>
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/vitamins-byCat/Berocca_topSeller.jpg' %}" alt="Salonpas"></div>
+                        <h3 class="top-seller-label">Muscle Relief</h3>
+                    </a>
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/vitamins-byCat/Conzace_topSeller.jpg' %}" alt="Neck Massage"></div>
+                        <h3 class="top-seller-label">Highly Recommended</h3>
+                    </a>
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/vitamins-byCat/Centrum_topSeller.jpg' %}" alt="Patch"></div>
+                        <h3 class="top-seller-label">Customer Favorite</h3>
+                    </a>
+
+                {% elif category_slug == 'first-aid' %}
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/firstAid-byCat/bandAid_topSeller.jpg' %}" alt="Biogesic"></div>
+                        <h3 class="top-seller-label">Best Seller</h3>
+                    </a>
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/firstAid-byCat/alcohol_topSeller.jpg' %}" alt="Salonpas"></div>
+                        <h3 class="top-seller-label">Muscle Relief</h3>
+                    </a>
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/firstAid-byCat/betadine_topSeller.png' %}" alt="Neck Massage"></div>
+                        <h3 class="top-seller-label">Highly Recommended</h3>
+                    </a>
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/firstAid-byCat/Nebacetin_topSeller.jpg' %}" alt="Patch"></div>
+                        <h3 class="top-seller-label">Customer Favorite</h3>
+                    </a>
                     
+                    {% elif category_slug == 'personal-care' %}
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/personalCare-byCat/colgate_topSeller.jpg' %}" alt="Biogesic"></div>
+                        <h3 class="top-seller-label">Best Seller</h3>
+                    </a>
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/personalCare-byCat/dove_topSeller.jpg' %}" alt="Salonpas"></div>
+                        <h3 class="top-seller-label">Muscle Relief</h3>
+                    </a>
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/personalCare-byCat/safeGuard_topSeller.jpg' %}" alt="Neck Massage"></div>
+                        <h3 class="top-seller-label">Highly Recommended</h3>
+                    </a>
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/personalCare-byCat/shampoo_topSeller.jpg' %}" alt="Patch"></div>
+                        <h3 class="top-seller-label">Customer Favorite</h3>
+                    </a>
+
+                    {% elif category_slug == 'oral-care' %}
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/oralCare-byCat/colgate_topSeller.jpg' %}" alt="Biogesic"></div>
+                        <h3 class="top-seller-label">Best Seller</h3>
+                    </a>
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/oralCare-byCat/Listerine_topSeller.jpg' %}" alt="Salonpas"></div>
+                        <h3 class="top-seller-label">Muscle Relief</h3>
+                    </a>
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/oralCare-byCat/Sensodyne_topSeller.jpg' %}" alt="Neck Massage"></div>
+                        <h3 class="top-seller-label">Highly Recommended</h3>
+                    </a>
+                    <a href="#" class="top-seller-card">
+                        <div class="top-seller-img-wrap"><img src="{% static 'images/categories/oralCare-byCat/toothbrush_topSeller.jpg' %}" alt="Patch"></div>
+                        <h3 class="top-seller-label">Customer Favorite</h3>
+                    </a>
                 {% endif %}
 
             </div>
         </section>
-
+        
         <!-- Product Listing Section -->
         <section class="product-listing-layout">
-            
+
             <!-- SIDEBAR FILTERS -->
             <aside class="filter-sidebar">
-                <h2 class="filter-title">Filter Options</h2>
+                <form method="GET" id="filter-form">
+                    <h2 class="filter-title">Filter Options</h2>
 
-                <!-- By Categories -->
-                <div class="filter-group">
-                    <h3 class="filter-group-title">By Categories</h3>
-                    <ul class="filter-list">
-                        <li><a href="#" class="active">All</a></li>
-                        
-                        <!-- Dynamic Subcategories based on main category -->
-                        {% if category_slug == 'maternity-care' %}
-                            <li><a href="#">Baby Skin Care</a></li>
-                            <li><a href="#">Maternal Care</a></li>
-                            <li><a href="#">Baby Health</a></li>
-                            <li><a href="#">Baby Feeding</a></li>
-                            <li><a href="#">Diapers & Wipes</a></li>
-                        {% elif category_slug == 'pain-relief' %}
-                            <li><a href="#">Headache & Migraine</a></li>
-                            <li><a href="#">Fever Reducers</a></li>
-                            <li><a href="#">Muscle & Body Pain</a></li>
-                        {% endif %}
-                    </ul>
-                </div>
+                    <div class="filter-group">
+                        <h3 class="filter-group-title">By Sub-category</h3>
+                        <ul class="filter-list checkbox-list">
+                            <li><label><input type="radio" name="sub" value="" {% if not selected_sub %}checked{% endif %}> All</label></li>
+                            {% for sub in sub_categories %}
+                                <li><label><input type="radio" name="sub" value="{{ sub }}" {% if sub == selected_sub %}checked{% endif %}> {{ sub }}</label></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
 
-                <!-- Pharmacy -->
-                <div class="filter-group">
-                    <h3 class="filter-group-title">Pharmacy</h3>
-                    <!-- ... (Keep your existing pharmacy checkbox code here) ... -->
-                    <ul class="filter-list checkbox-list">
-                        <li><label><input type="checkbox" checked> Select All</label></li>
-                        <li><label><input type="checkbox"> Mercury Drug - Quezon Ave</label></li>
-                        <li><label><input type="checkbox"> Watsons - SM North</label></li>
-                    </ul>
-                    <div class="search-pharmacy-wrap">
-                        <label class="search-pharmacy-label">Search More Pharmacies:</label>
-                        <div class="search-pharmacy-input">
-                            <i class="bi bi-search"></i>
-                            <input type="text" placeholder="Search Pharmacy...">
+                    <div class="filter-group">
+                        <h3 class="filter-group-title">Pharmacy</h3>
+                        <ul class="filter-list checkbox-list">
+                            {% for p in pharmacies %}
+                                <li><label><input type="checkbox" name="pharmacy" value="{{ p.id }}" {% if p.id in selected_pharmacies %}checked{% endif %}> {{ p.name }}</label></li>
+                            {% empty %}
+                                <li class="filter-empty">No pharmacies yet</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="filter-group">
+                        <h3 class="filter-group-title">Price (₱)</h3>
+                        <div class="price-inputs">
+                            <input type="number" name="min" min="0" step="0.01" placeholder="Min" value="{{ min_value }}">
+                            <span>–</span>
+                            <input type="number" name="max" min="0" step="0.01" placeholder="Max" value="{{ max_value }}">
                         </div>
                     </div>
-                </div>
 
-                <!-- Price & Distance (Keep as is) -->
-                <div class="filter-group">
-                    <h3 class="filter-group-title">Price</h3>
-                    <div class="price-values"><span>₱0.00</span><span>100.00</span></div>
-                    <input type="range" min="0" max="100" value="50" class="price-range">
-                </div>
-                <div class="filter-group">
-                    <h3 class="filter-group-title">Distance</h3>
-                    <div class="price-values"><span>1 km</span><span>20 km</span></div>
-                    <input type="range" min="1" max="20" value="5" class="price-range">
-                </div>
-                <div class="filter-group">
-                    <h3 class="filter-group-title">Delivery</h3>
-                    <ul class="filter-list checkbox-list">
-                        <li><label><input type="checkbox"> Free Delivery</label></li>
-                        <li><label><input type="checkbox"> Paid Delivery</label></li>
-                        <li><label><input type="checkbox"> No Delivery</label></li>
-                    </ul>
-                </div>
+                    <button type="submit" class="filter-apply">Apply Filters</button>
+                </form>
             </aside>
 
-            <!-- PRODUCT GRID -->
+            <!-- PRODUCT RESULTS -->
             <div class="product-results">
-                
+
+                {% if messages %}
+                    <div class="shop-messages">
+                        {% for message in messages %}
+                            <p class="shop-message {{ message.tags }}">{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
                 <div class="results-topbar">
-                    <span class="results-count">Showing 1-24 of 156</span>
+                    <span class="results-count">
+                        {% if page_obj.paginator.count %}
+                            Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+                        {% else %}
+                            No products found
+                        {% endif %}
+                    </span>
                     <div class="sort-dropdown">
-                        <label>Sort:</label>
-                        <select>
-                            <option>Popularity</option>
-                            <option>Price: Low to High</option>
-                            <option>Price: High to Low</option>
+                        <label for="sort">Sort:</label>
+                        <select id="sort" name="sort" form="filter-form" onchange="this.form.submit()">
+                            {% for value, label in sort_options %}
+                                <option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
                         </select>
                     </div>
                 </div>
 
-                <div class="active-filters">
-                    <span class="filter-pill">In Stock <i class="bi bi-x"></i></span>
-                    <span class="filter-pill">Within 3 km <i class="bi bi-x"></i></span>
-                    <button class="clear-all-btn">Clear All</button>
-                </div>
+                {% if filters_active %}
+                    <div class="active-filters">
+                        <a href="{% url 'category_detail' category_slug %}" class="clear-all-btn">Clear all filters</a>
+                    </div>
+                {% endif %}
 
-                <!-- The Grid (For now, hardcoded, but we will make this a Django loop later) -->
-                <div class="results-grid">
+                {% if page_obj %}
+                    <div class="results-grid">
+                        {% for listing in page_obj %}
+                            <div class="product-card">
+                                <div class="product-img-wrap">
+                                    {% if listing.product.image %}
+                                        <img src="{{ listing.product.image.url }}" alt="{{ listing.product.name }}">
+                                    {% endif %}
 
-                    <!-- Product 1 -->
-                    <a href="#" class="product-card">
-                        <div class="product-img-wrap">
-                            <img src="{% static 'images/maternalCare-byCat/maternityProduct_7.jpg' %}" alt="Enfamil A+">
-                            <button class="wishlist-btn" title="Add to Wishlist"><i class="bi bi-heart"></i></button>
-                            <button class="add-btn" title="Add to Cart"><i class="bi bi-cart-plus"></i></button>
-                        </div>
-                        <div class="product-info">
-                            <span class="product-category">Baby Feeding</span>
-                            <h3 class="product-name">Enfamil A+ Stage 1</h3>
-                            <div class="product-bottom">
-                                <span class="product-price">₱1,650.00</span>
-                                <span class="product-rating"><i class="bi bi-star-fill"></i> 4.5</span>
+                                    {% if not user.pharmacy %}
+                                        <div class="product-actions">
+                                            <form action="{% url 'wishlist_toggle' listing.product_id %}" method="POST">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                                <button type="submit" class="wishlist-btn" title="Wishlist">
+                                                    <i class="bi {% if listing.product_id in wished_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                                                </button>
+                                            </form>
+                                            <form action="{% url 'cart_add' listing.id %}" method="POST">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                                <button type="submit" class="add-btn" title="Add to Cart"><i class="bi bi-cart-plus"></i></button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="product-info">
+                                    <span class="product-category">{{ listing.product.sub_category }}</span>
+                                    <h3 class="product-name">{{ listing.product.name }}</h3>
+                                    <span class="product-pharmacy"><i class="bi bi-geo-alt"></i> {{ listing.pharmacy.name }}</span>
+                                    <div class="product-bottom">
+                                        <span class="product-price">₱{{ listing.price|floatformat:"2g" }}</span>
+                                        {% if listing.product.rating %}
+                                            <span class="product-rating"><i class="bi bi-star-fill"></i> {{ listing.product.rating }}</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if listing.is_low %}<span class="stock-low">Only {{ listing.stock }} left</span>{% endif %}
+                                </div>
                             </div>
-                        </div>
-                    </a>
-                    
-                    <!-- ... (Keep the rest of your 9 products as they are for now) ... -->
+                        {% endfor %}
+                    </div>
 
-                </div>
+                    {% if page_obj.paginator.num_pages > 1 %}
+                        <nav class="pagination" aria-label="Pages">
+                            {% if page_obj.has_previous %}
+                                <a href="?{% if qs %}{{ qs }}&{% endif %}page={{ page_obj.previous_page_number }}">← Previous</a>
+                            {% endif %}
+                            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                            {% if page_obj.has_next %}
+                                <a href="?{% if qs %}{{ qs }}&{% endif %}page={{ page_obj.next_page_number }}">Next →</a>
+                            {% endif %}
+                        </nav>
+                    {% endif %}
+                {% else %}
+                    <div class="shop-empty">
+                        {% if filters_active %}
+                            No products match your filters.
+                        {% else %}
+                            No pharmacies are selling products in this category yet.
+                        {% endif %}
+                    </div>
+                {% endif %}
+
             </div>
         </section>
 

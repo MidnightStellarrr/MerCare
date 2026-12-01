@@ -2,12 +2,14 @@ import datetime
 import uuid
 from functools import wraps
 from django.utils import timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
+from django.core.paginator import Paginator
 
 from django.db.models import Count, DecimalField, F, Sum
 
 from .forms import (PharmacyProductForm, StoreProfileForm, LicenseRenewalForm,
-                    PayoutAccountForm, SETTLEMENT_PROVIDERS)
+                    PayoutAccountForm, SETTLEMENT_PROVIDERS,
+                    NewProductForm, ProductDetailsForm)
 from django.contrib.auth import (authenticate, get_user_model, login, logout, update_session_auth_hash)
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
@@ -42,6 +44,14 @@ def categoriesPage(request):
     return render(request, 'categoriesPage.html')
 
 
+def parse_price(value):
+    try:
+        price = Decimal(value)
+    except (InvalidOperation, TypeError):
+        return None
+    return price if price.is_finite() and price >= 0 else None
+
+
 def category_detail(request, category_slug):
     # A dictionary to map URL slugs to display titles
     category_titles = {
@@ -56,15 +66,78 @@ def category_detail(request, category_slug):
         'sports-nutrition': 'Sports Nutrition and Fitness',
         'senior-care': 'Senior Care',
     }
-
     category_title = category_titles.get(category_slug, 'Category')
 
-    context = {
+    # What customers can buy: available, in stock, from pharmacies with a valid license
+    base = PharmacyProduct.objects.filter(
+        product__category__slug=category_slug,
+        is_available=True,
+        stock__gt=0,
+        pharmacy__lto_expiry__gte=timezone.localdate(),
+    ).select_related('product', 'pharmacy')
+
+    # Sidebar options come from the whole category, before any filtering
+    sub_categories = (base.order_by('product__sub_category')
+                      .values_list('product__sub_category', flat=True).distinct())
+    pharmacies = Pharmacy.objects.filter(pk__in=base.values('pharmacy_id')).order_by('name')
+
+    # Filters from the query string
+    selected_sub = request.GET.get('sub', '').strip()
+    selected_pharmacies = [int(i) for i in request.GET.getlist('pharmacy') if i.isdecimal()]
+    min_price = parse_price(request.GET.get('min'))
+    max_price = parse_price(request.GET.get('max'))
+    sort = request.GET.get('sort', 'name')
+
+    listings = base
+    if selected_sub:
+        listings = listings.filter(product__sub_category=selected_sub)
+    if selected_pharmacies:
+        listings = listings.filter(pharmacy_id__in=selected_pharmacies)
+    if min_price is not None:
+        listings = listings.filter(price__gte=min_price)
+    if max_price is not None:
+        listings = listings.filter(price__lte=max_price)
+
+    sort_options = [
+        ('name', 'Name (A–Z)'),
+        ('price_asc', 'Price: Low to High'),
+        ('price_desc', 'Price: High to Low'),
+        ('rating', 'Top Rated'),
+    ]
+    order_by = {
+        'name': 'product__name',
+        'price_asc': 'price',
+        'price_desc': '-price',
+        'rating': '-product__rating',
+    }
+    listings = listings.order_by(order_by.get(sort, 'product__name'), 'pharmacy__name')
+
+    page_obj = Paginator(listings, 12).get_page(request.GET.get('page'))
+
+    params = request.GET.copy()
+    params.pop('page', None)   # so page links keep the filters
+
+    # Which products this customer already wishlisted (fills the hearts)
+    customer = getattr(request.user, 'customer', None)
+    wished_ids = set(customer.wishlist_items.values_list('product_id', flat=True)) if customer else set()
+
+    return render(request, 'byCategory/category_detail.html', {
         'category_slug': category_slug,
         'category_title': category_title,
-    }
-
-    return render(request, 'byCategory/category_detail.html', context)
+        'page_obj': page_obj,
+        'sub_categories': sub_categories,
+        'pharmacies': pharmacies,
+        'selected_sub': selected_sub,
+        'selected_pharmacies': selected_pharmacies,
+        'min_value': request.GET.get('min', ''),
+        'max_value': request.GET.get('max', ''),
+        'sort': sort,
+        'sort_options': sort_options,
+        'qs': params.urlencode(),
+        'wished_ids': wished_ids,
+        'filters_active': bool(selected_sub or selected_pharmacies
+                            or min_price is not None or max_price is not None),
+    })
 
 
 # ---------- Login / logout ----------
@@ -412,8 +485,11 @@ def account_profile(request):
 
 @customer_required
 def account_cart(request):
-    items = CartItem.objects.filter(customer=request.customer).select_related('product')
+    items = (CartItem.objects
+                .filter(customer=request.customer)
+                .select_related('product', 'listing__pharmacy'))
     total = sum(item.subtotal for item in items)
+
     return render(request, 'account/cart.html', {
         'active_page': 'cart',
         'items': items,
@@ -422,26 +498,30 @@ def account_cart(request):
 
 
 @customer_required
-def cart_add(request, product_id):
+def cart_add(request, listing_id):
     if request.method == 'POST':
-        product = get_object_or_404(Product, pk=product_id)
-        item, created = CartItem.objects.get_or_create(customer=request.customer, product=product)
+        listing = get_object_or_404(PharmacyProduct.objects.select_related('product', 'pharmacy'),
+                                    pk=listing_id, is_available=True, stock__gt=0)
+        item, created = CartItem.objects.get_or_create(
+            customer=request.customer, listing=listing, defaults={'product': listing.product})
         if not created:
-            item.quantity = min(item.quantity + 1, 99)
+            item.quantity = min(item.quantity + 1, listing.stock, 99)
             item.save(update_fields=['quantity'])
-        messages.success(request, f'{product.name} added to your cart.')
+        messages.success(request, f'{listing.product.name} from {listing.pharmacy.name} added to your cart.')
     return redirect(safe_next(request, 'account_cart'))
 
 
 @customer_required
 def cart_update(request, item_id):
     if request.method == 'POST':
-        item = get_object_or_404(CartItem, pk=item_id, customer=request.customer)
+        item = get_object_or_404(CartItem.objects.select_related('listing'),
+                                pk=item_id, customer=request.customer)
         try:
             qty = int(request.POST.get('quantity', item.quantity))
         except ValueError:
             qty = item.quantity
-        item.quantity = max(1, min(qty, 99))
+        cap = min(item.listing.stock, 99) if item.listing_id else 99   # can't order more than the pharmacy has
+        item.quantity = max(1, min(qty, cap))
         item.save(update_fields=['quantity'])
     return redirect('account_cart')
 
@@ -459,7 +539,14 @@ def cart_remove(request, item_id):
 
 @customer_required
 def account_wishlist(request):
-    items = WishlistItem.objects.filter(customer=request.customer).select_related('product')
+    items = list(WishlistItem.objects.filter(customer=request.customer).select_related('product'))
+    today = timezone.localdate()
+    for item in items:
+        # The cheapest pharmacy currently selling this product
+        item.best = (PharmacyProduct.objects
+                    .filter(product=item.product, is_available=True, stock__gt=0,
+                            pharmacy__lto_expiry__gte=today)
+                    .select_related('pharmacy').order_by('price').first())
     return render(request, 'account/wishlist.html', {
         'active_page': 'wishlist',
         'items': items,
@@ -516,8 +603,8 @@ def dashboard_home(request):
 def dashboard_inventory(request):
     q = request.GET.get('q', '').strip()
     items = (PharmacyProduct.objects
-             .filter(pharmacy=request.pharmacy)
-             .select_related('product'))
+            .filter(pharmacy=request.pharmacy)
+            .select_related('product'))
     if q:
         items = items.filter(product__name__icontains=q)
 
@@ -595,9 +682,9 @@ ORDER_ACTIONS = {
 def pharmacy_sales_total(pharmacy):
     """Sum of all completed orders for this pharmacy."""
     total = (Order.objects
-             .filter(pharmacy=pharmacy, status='completed')
+            .filter(pharmacy=pharmacy, status='completed')
              .aggregate(t=Sum(F('unit_price') * F('quantity'),
-                              output_field=DecimalField(max_digits=14, decimal_places=2)))['t'])
+                            output_field=DecimalField(max_digits=14, decimal_places=2)))['t'])
     return total or Decimal('0')
 
 
@@ -715,4 +802,43 @@ def dashboard_store(request):
         'lto_days_left': (pharmacy.lto_expiry - timezone.localdate()).days,
         'store_form': store_form,
         'license_form': license_form,
+    })
+
+@pharmacy_required
+def product_new(request):
+    form = NewProductForm(request.POST or None, request.FILES or None)
+
+    if request.method == 'POST' and form.is_valid():
+        with transaction.atomic():
+            listing = form.save(request.pharmacy)
+        messages.success(request, f'{listing.product.name} was created and added to your inventory.')
+        return redirect('dashboard_inventory')
+
+    return render(request, 'dashboard/product_form.html', {
+        'active_page': 'inventory',
+        'form': form,
+        'editing': False,
+    })
+
+
+@pharmacy_required
+def product_edit(request, item_id):
+    item = get_object_or_404(PharmacyProduct.objects.select_related('product'),
+                            pk=item_id, pharmacy=request.pharmacy)
+    if not item.can_edit_product:
+        messages.error(request, 'You can only edit the details of products you created that no other pharmacy sells.')
+        return redirect('dashboard_inventory')
+
+    form = ProductDetailsForm(request.POST or None, request.FILES or None, instance=item.product)
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, f'{item.product.name} details updated.')
+        return redirect('dashboard_inventory')
+
+    return render(request, 'dashboard/product_form.html', {
+        'active_page': 'inventory',
+        'form': form,
+        'editing': True,
+        'item': item,
     })

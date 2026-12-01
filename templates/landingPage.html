@@ -122,7 +122,7 @@
                 <!-- Action Buttons & Play Link -->
                 <div class="hero-actions-wrapper">
                     <div class="hero-buttons">
-                        <a href="browse.html" class="btn btn-outline-white">Browse Products</a>
+                        <a href="{% url 'categoriesPage' %}" class="btn btn-outline-white">Browse Products</a>
                         <a href="find-pharmacy.html" class="btn hero-btn-solid">Find a Pharmacy Near Me</a>
                     </div>
                     
@@ -194,7 +194,7 @@
         <div class="categories-grid">
             
             <!-- 1. Medicines -->
-            <a href="#" class="category-card">
+            <a href="{% url 'category_detail' 'pain-relief' %}" class="category-card">
                 <div class="category-content">
                     <h3>Pain Relief & Fever</h3>
                     <span class="explore-outline-btn">Explore Category</span>
@@ -204,7 +204,7 @@
             </a>
 
             <!-- 2. Vitamins & Supplements -->
-            <a href="#" class="category-card">
+            <a href="{% url 'category_detail' 'vitamins' %}" class="category-card">
                 <div class="category-content">
                     <h3>Vitamins &<br>Supplements</h3>
                     <span class="explore-outline-btn">Explore Category</span>
@@ -214,7 +214,7 @@
             </a>
 
             <!-- 3. First Aid -->
-            <a href="#" class="category-card">
+            <a href="{% url 'category_detail' 'first-aid' %}" class="category-card">
                 <div class="category-content">
                     <h3>First Aid</h3>
                     <span class="explore-outline-btn">Explore Category</span>
@@ -263,7 +263,7 @@
                 <!-- 2. Top Row, Middle -->
                 <a href="#" class="product-card">
                     <div class="product-image-wrapper">
-                        <span class="pharmacy-badge">Mercury Drug - Quezon Ave</span>
+                        <span class="pharmacy-badge">Generics Pharmacy - Carmen</span>
                         <img src="../static/images/landingPage/neozep_deals.png" alt="Product Image" class="product-image-placeholder">
                     </div>
                     <div class="product-info">
@@ -280,7 +280,7 @@
                 <!-- 3. Top Row, Right -->
                 <a href="#" class="product-card">
                     <div class="product-image-wrapper">
-                        <span class="pharmacy-badge">Pharmacy name</span>
+                        <span class="pharmacy-badge">Watsons - Carmen</span>
                         <img src="../static/images/landingPage/fernC_deals.png" alt="Product Image" class="product-image-placeholder">
                     </div>
                     <div class="product-info">
@@ -297,7 +297,7 @@
                 <!-- 4. Bottom Row, Middle -->
                 <a href="#" class="product-card">
                     <div class="product-image-wrapper">
-                        <span class="pharmacy-badge">Mercury Drug - Quezon Ave</span>
+                        <span class="pharmacy-badge">Generika Drugstore - Panabo</span>
                         <img src="../static/images/landingPage/pampers_deals.png" alt="Product Image" class="product-image-placeholder">
                     </div>
                     <div class="product-info">
@@ -314,7 +314,7 @@
                 <!-- 5. Bottom Row, Right -->
                 <a href="#" class="product-card">
                     <div class="product-image-wrapper">
-                        <span class="pharmacy-badge">South Star Drug - Cubao</span>
+                        <span class="pharmacy-badge">Rose Pharmacy - Cubao</span>
                         <img src="../static/images/landingPage/betadine_deals.png" alt="Product Image" class="product-image-placeholder">
                     </div>
                     <div class="product-info">
@@ -332,7 +332,7 @@
 
             <!-- View All Button -->
             <div class="featured-view-all">
-                <a href="products.html" class="btn-view-all">View All Products </a>
+                <a href="{% url 'categoriesPage' %}" class="btn-view-all">View All Products </a>
             </div>
         </div>
     </section>
@@ -367,7 +367,7 @@
             <p class="partner-description">
                 Reach more customers, list your products, and offer delivery on your own terms.
             </p>
-            <a href="register-pharmacy.html" class="partner-btn">Register Your Pharmacy</a>
+            <a href="{% url 'step1' %}" class="partner-btn">Register Your Pharmacy</a>
         </div>
     </section>
 
@@ -522,8 +522,8 @@
         <div class="cta-container">
             <h2 class="cta-headline">READY TO FIND YOUR MEDICINE?</h2>
             <div class="cta-buttons">
-                <a href="browse.html" class="btn-cta-outline">Browse Products</a>
-                <a href="register-customer.html" class="btn-cta-solid">Register as Customer</a>
+                <a href="{% url 'categoriesPage' %}" class="btn-cta-outline">Browse Products</a>
+                <a href="{% url 'registerCustomer' %}" class="btn-cta-solid">Register as Customer</a>
             </div>
         </div>
     </section>

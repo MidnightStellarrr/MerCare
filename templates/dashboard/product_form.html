@@ -1,0 +1,80 @@
+{% extends 'dashboard/dashboard_base.html' %}
+{% block title %}{% if editing %}Edit Product{% else %}New Product{% endif %}{% endblock %}
+
+{% block dash_content %}
+
+    <section class="panel">
+        <h2 class="panel-title">{% if editing %}Edit Product Details{% else %}Create a New Product{% endif %}</h2>
+
+        {% if editing %}
+            <p class="empty-note">Price, stock, and visibility are edited from the inventory list with <strong>Edit</strong>.</p>
+        {% else %}
+            <p class="empty-note">
+                New products join the MerCare catalog, so other pharmacies can sell them too.
+                Check <a href="{% url 'inventory_add' %}">Add from Catalog</a> first in case it's already there.
+            </p>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% for e in form.non_field_errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="{{ form.category.id_for_label }}">Category</label>
+                    {{ form.category }}
+                    {% for e in form.category.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+                <div class="field">
+                    <label for="{{ form.sub_category.id_for_label }}">{{ form.sub_category.label }}</label>
+                    {{ form.sub_category }}
+                    <small class="field-hint">For example: Baby Feeding, Pain Relievers</small>
+                    {% for e in form.sub_category.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                {{ form.name }}
+                {% for e in form.name.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+            </div>
+
+            <div class="field">
+                <label for="{{ form.image.id_for_label }}">{{ form.image.label }}</label>
+                {% if editing and item.product.image %}
+                    <img src="{{ item.product.image.url }}" alt="" class="img-preview">
+                {% endif %}
+                {{ form.image }}
+                <small class="field-hint">JPG, PNG, or WebP, max 2MB.{% if editing %} Leave empty to keep the current photo.{% endif %}</small>
+                {% for e in form.image.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+            </div>
+
+            {% if not editing %}
+                <div class="field-row">
+                    <div class="field">
+                        <label for="{{ form.price.id_for_label }}">{{ form.price.label }}</label>
+                        {{ form.price }}
+                        {% for e in form.price.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.stock.id_for_label }}">{{ form.stock.label }}</label>
+                        {{ form.stock }}
+                        {% for e in form.stock.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="field check-row">
+                    {{ form.is_available }}
+                    <label for="{{ form.is_available.id_for_label }}">{{ form.is_available.label }}</label>
+                </div>
+            {% endif %}
+
+            <div class="form-buttons-row">
+                <a href="{% url 'dashboard_inventory' %}" class="btn-ghost">Cancel</a>
+                <button type="submit" class="btn-solid">{% if editing %}Save Changes{% else %}Create Product{% endif %}</button>
+            </div>
+        </form>
+    </section>
+
+{% endblock %}

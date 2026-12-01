@@ -485,3 +485,34 @@
     font-weight: 700;
     cursor: pointer;
 }
+
+/* Products */
+.head-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-pill-outline {
+    border: 1px solid var(--dash-green);
+    background: #fff;
+    color: var(--dash-green);
+}
+
+.btn-pill-outline:hover {
+    background: var(--dash-green-light);
+}
+
+.img-preview {
+    display: block;
+    width: 96px;
+    height: 96px;
+    margin-bottom: 10px;
+    object-fit: cover;
+    border-radius: 12px;
+    background: #f4ede3;
+}
+
+.empty-note a {
+    color: var(--dash-green);
+    font-weight: 700;
+}

@@ -20,7 +20,7 @@ urlpatterns = [
     path('account/orders/<int:order_id>/cancel/', views.cancel_order, name='cancel_order'),
     path('account/profile/', views.account_profile, name='account_profile'),
     path('account/cart/', views.account_cart, name='account_cart'),
-    path('account/cart/add/<int:product_id>/', views.cart_add, name='cart_add'),
+    path('account/cart/add/<int:listing_id>/', views.cart_add, name='cart_add'),
     path('account/cart/update/<int:item_id>/', views.cart_update, name='cart_update'),
     path('account/cart/remove/<int:item_id>/', views.cart_remove, name='cart_remove'),
     path('account/wishlist/', views.account_wishlist, name='account_wishlist'),
@@ -35,6 +35,8 @@ urlpatterns = [
     path('dashboard/orders/<int:order_id>/update/', views.order_update, name='order_update'),
     path('dashboard/payouts/', views.dashboard_payouts, name='dashboard_payouts'),
     path('dashboard/store/', views.dashboard_store, name='dashboard_store'),
+    path('dashboard/inventory/new/', views.product_new, name='product_new'),
+    path('dashboard/inventory/<int:item_id>/product/', views.product_edit, name='product_edit'),
 ]
 
 # Serve uploaded files (product images, pharmacy documents) in development
