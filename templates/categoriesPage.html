@@ -81,7 +81,7 @@
                         <img src="{% static 'images/categories/painRelief_cat.jpg' %}" alt="Pain Relief & Fever">
                     </div>
                     <h3 class="cat-name">Pain Relief &amp; Fever</h3>
-                    <p class="cat-count">327 products</p>
+                    <p class="cat-count">{{ counts.pain_relief|default:0 }} product{{ counts.pain_relief|default:0|pluralize }}</p>
                 </a>
 
                 <!-- Maternity Care -->
@@ -90,7 +90,7 @@
                         <img src="{% static 'images/categories/maternity_cat.jpg' %}" alt="Baby and Maternity Care">
                     </div>
                     <h3 class="cat-name">Baby and Maternity Care</h3>
-                    <p class="cat-count">327 products</p>
+                    <p class="cat-count">{{ counts.maternity_care|default:0 }} product{{ counts.maternity_care|default:0|pluralize }}</p>
                 </a>
 
                 <!-- Vitamins & Supplements -->
@@ -99,7 +99,7 @@
                         <img src="{% static 'images/categories/vitamins_cat.jpg' %}" alt="Vitamins & Supplements">
                     </div>
                     <h3 class="cat-name">Vitamins &amp; Supplements</h3>
-                    <p class="cat-count">327 products</p>
+                    <p class="cat-count">{{ counts.vitamins|default:0 }} product{{ counts.vitamins|default:0|pluralize }}</p>
                 </a>
 
                 <!-- First Aid -->
@@ -108,7 +108,7 @@
                         <img src="{% static 'images/categories/firstAid_cat.jpg' %}" alt="First Aid & Wound Care">
                     </div>
                     <h3 class="cat-name">First Aid &amp; Wound Care</h3>
-                    <p class="cat-count">327 products</p>
+                    <p class="cat-count">{{ counts.first_aid|default:0 }} product{{ counts.first_aid|default:0|pluralize }}</p>
                 </a>
 
                 <!-- Personal Care -->
@@ -117,7 +117,7 @@
                         <img src="{% static 'images/categories/hygiene_cat.jpg' %}" alt="Personal Care & Hygiene">
                     </div>
                     <h3 class="cat-name">Personal Care &amp; Hygiene</h3>
-                    <p class="cat-count">327 products</p>
+                    <p class="cat-count">{{ counts.personal_care|default:0 }} product{{ counts.personal_care|default:0|pluralize }}</p>
                 </a>
 
                 <!-- Oral Care -->
@@ -126,7 +126,7 @@
                         <img src="{% static 'images/categories/oral_cat.jpg' %}" alt="Oral Care">
                     </div>
                     <h3 class="cat-name">Oral Care</h3>
-                    <p class="cat-count">327 products</p>
+                    <p class="cat-count">{{ counts.oral_care|default:0 }} product{{ counts.oral_care|default:0|pluralize }}</p>
                 </a>
 
                 <!-- Medical Equipment -->
@@ -135,7 +135,7 @@
                         <img src="{% static 'images/categories/medEquip_cat.jpg' %}" alt="Medical Equipment">
                     </div>
                     <h3 class="cat-name">Medical Equipment</h3>
-                    <p class="cat-count">327 products</p>
+                    <p class="cat-count">{{ counts.medical_equipment|default:0 }} product{{ counts.medical_equipment|default:0|pluralize }}</p>
                 </a>
 
                 <!-- Eye and Ear Care -->
@@ -144,7 +144,7 @@
                         <img src="{% static 'images/categories/earEye_cat.jpg' %}" alt="Eye and Ear Care">
                     </div>
                     <h3 class="cat-name">Eye and Ear Care</h3>
-                    <p class="cat-count">327 products</p>
+                    <p class="cat-count">{{ counts.eye_ear_care|default:0 }} product{{ counts.eye_ear_care|default:0|pluralize }}</p>
                 </a>
 
                 <!-- Sports Nutrition -->
@@ -153,7 +153,7 @@
                         <img src="{% static 'images/categories/sports_cat.jpg' %}" alt="Sports Nutrition and Fitness">
                     </div>
                     <h3 class="cat-name">Sports Nutrition and Fitness</h3>
-                    <p class="cat-count">327 products</p>
+                    <p class="cat-count">{{ counts.sports_nutrition|default:0 }} product{{ counts.sports_nutrition|default:0|pluralize }}</p>
                 </a>
 
                 <!-- Senior Care -->
@@ -162,7 +162,7 @@
                         <img src="{% static 'images/categories/seniorCare_cat.jpg' %}" alt="Senior Care">
                     </div>
                     <h3 class="cat-name">Senior Care</h3>
-                    <p class="cat-count">327 products</p>
+                    <p class="cat-count">{{ counts.senior_care|default:0 }} product{{ counts.senior_care|default:0|pluralize }}</p>
                 </a>
             </div>
         </section>

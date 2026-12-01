@@ -44,8 +44,25 @@ def home(request):
     return render(request, 'landingPage.html')
 
 
+def buyable_listings():
+    """What customers can buy: available, in stock, from pharmacies with a valid license."""
+    return PharmacyProduct.objects.filter(
+        is_available=True,
+        stock__gt=0,
+        pharmacy__lto_expiry__gte=timezone.localdate(),
+    )
+
+
 def categoriesPage(request):
-    return render(request, 'categoriesPage.html')
+    rows = (buyable_listings()
+            .order_by()   # clears the default ordering so the grouping is correct
+            .values('product__category__slug')
+            .annotate(total=Count('pk')))
+
+    # Templates can't read names with hyphens, so pain-relief becomes pain_relief
+    counts = {row['product__category__slug'].replace('-', '_'): row['total'] for row in rows}
+
+    return render(request, 'categoriesPage.html', {'counts': counts})
 
 
 def parse_price(value):
@@ -73,11 +90,8 @@ def category_detail(request, category_slug):
     category_title = category_titles.get(category_slug, 'Category')
 
     # What customers can buy: available, in stock, from pharmacies with a valid license
-    base = PharmacyProduct.objects.filter(
+    base = buyable_listings().filter(
         product__category__slug=category_slug,
-        is_available=True,
-        stock__gt=0,
-        pharmacy__lto_expiry__gte=timezone.localdate(),
     ).select_related('product', 'pharmacy')
 
     # Sidebar options come from the whole category, before any filtering
@@ -130,6 +144,12 @@ def category_detail(request, category_slug):
     customer = getattr(request.user, 'customer', None)
     wished_ids = set(customer.wishlist_items.values_list('product_id', flat=True)) if customer else set()
 
+    for listing in page_obj:
+        if customer and listing.pharmacy.offers_delivery:
+            ok, km, _ = delivery_check(listing.pharmacy, customer)
+            listing.delivery_status = 'in' if ok else ('out' if km is not None else '')
+            listing.delivery_km = km
+
     return render(request, 'byCategory/category_detail.html', {
         'category_slug': category_slug,
         'category_title': category_title,
@@ -148,12 +168,6 @@ def category_detail(request, category_slug):
         'filters_active': bool(selected_sub or selected_pharmacies or selected_delivery
                             or min_price is not None or max_price is not None),
     })
-
-    for listing in page_obj:
-        if customer and listing.pharmacy.offers_delivery:
-            ok, km, _ = delivery_check(listing.pharmacy, customer)
-            listing.delivery_status = 'in' if ok else ('out' if km is not None else '')
-            listing.delivery_km = km
 
 
 # ---------- Login / logout ----------
