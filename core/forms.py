@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 from decimal import Decimal
 
-from .models import Category, Pharmacy, PharmacyProduct, Product
+from .models import Category, Pharmacy, PharmacyProduct, Product, ContactMessage
 
 SETTLEMENT_PROVIDERS = {
     'bank_transfer': ['BDO', 'BPI', 'Metrobank', 'UnionBank', 'Landbank'],
@@ -224,3 +224,14 @@ class DeliverySettingsForm(forms.ModelForm):
             if cleaned.get('latitude') is None or cleaned.get('longitude') is None:
                 self.add_error(None, 'Drop a pin on the map to set your store location before turning delivery on.')
         return cleaned
+
+class ContactForm(forms.ModelForm):
+    class Meta:
+        model = ContactMessage
+        fields = ['name', 'email', 'subject', 'message']
+        widgets = {
+            'name': forms.TextInput(attrs={'placeholder': 'Your name'}),
+            'email': forms.EmailInput(attrs={'placeholder': 'you@example.com'}),
+            'subject': forms.TextInput(attrs={'placeholder': 'What is this about?'}),
+            'message': forms.Textarea(attrs={'placeholder': 'Write your message', 'rows': 6}),
+        }

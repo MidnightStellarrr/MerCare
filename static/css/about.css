@@ -1,0 +1,35 @@
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #222; }
+
+.about-hero { padding: 64px 24px; background: #2E7D32; color: #fff; text-align: center; }
+.about-hero h1 { margin: 0 0 12px; font-size: 40px; }
+.about-hero p { margin: 0; }
+
+.about-section { max-width: 1000px; margin: 0 auto; padding: 40px 24px 0; text-align: center; }
+.about-section h2 { color: #2E7D32; font-size: 26px; }
+.about-intro p { max-width: 650px; margin: 0 auto; line-height: 1.7; }
+
+.about-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.about-grid.two { grid-template-columns: repeat(2, 1fr); }
+.about-card { padding: 24px; border: 1px solid #ddd; border-radius: 18px; }
+.about-card i { color: #2E7D32; font-size: 32px; }
+.about-card p { color: #666; font-size: 14px; line-height: 1.6; }
+
+.about-cta { margin-top: 48px; padding: 40px 24px; background: #f1f8e9; text-align: center; }
+.about-cta h2 { margin-top: 0; color: #2E7D32; }
+.about-cta a {
+    display: inline-block;
+    margin: 6px;
+    padding: 11px 24px;
+    border: 2px solid #2E7D32;
+    border-radius: 999px;
+    background: #2E7D32;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.about-cta a.outline { background: transparent; color: #2E7D32; }
+
+@media (max-width: 700px) {
+    .about-grid, .about-grid.two { grid-template-columns: 1fr; }
+}

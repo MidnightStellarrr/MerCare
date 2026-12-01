@@ -14,7 +14,7 @@ from django.db.models import Count, DecimalField, F, Sum
 
 from .forms import (PharmacyProductForm, StoreProfileForm, LicenseRenewalForm,
                     PayoutAccountForm, SETTLEMENT_PROVIDERS,
-                    NewProductForm, ProductDetailsForm, DeliverySettingsForm)
+                    NewProductForm, ProductDetailsForm, DeliverySettingsForm, ContactForm)
 from django.contrib.auth import (authenticate, get_user_model, login, logout, update_session_auth_hash)
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
@@ -1140,3 +1140,23 @@ def account_notifications(request):
         'active_page': 'notifications',
         'page_obj': page_obj,
     })
+
+# ---------- About and Contact ----------
+
+def about_page(request):
+    return render(request, 'aboutPage.html')
+
+
+def contact_page(request):
+    initial = {}
+    if request.user.is_authenticated:
+        initial = {'name': request.user.first_name, 'email': request.user.email}
+
+    form = ContactForm(request.POST or None, initial=initial)
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Thank you! Your message has been received.')
+        return redirect('contact')
+
+    return render(request, 'contactPage.html', {'form': form})

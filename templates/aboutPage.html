@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - MerCare</title>
+    <link rel="icon" type="image/png" href="{% static 'images/landingPage/mercare_logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/about.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+</head>
+<body>
+    {% include 'components/navBar_noLogin.html' %}
+
+    <main>
+        <section class="about-hero">
+            <h1>About MerCare</h1>
+            <p>Helping you find medicines and health products from pharmacies near you.</p>
+        </section>
+
+        <section class="about-section about-intro">
+            <h2>What We Do</h2>
+            <p>
+                MerCare is a platform that connects customers with pharmacies.
+                You can search for products, compare prices between listed pharmacies,
+                and choose to pick up your order or have it delivered where available.
+            </p>
+        </section>
+
+        <section class="about-section">
+            <h2>How It Works</h2>
+            <div class="about-grid">
+                <article class="about-card">
+                    <i class="bi bi-search"></i>
+                    <h3>Search</h3>
+                    <p>Look for a product or browse by category.</p>
+                </article>
+                <article class="about-card">
+                    <i class="bi bi-bag-check"></i>
+                    <h3>Order</h3>
+                    <p>Add items to your cart and choose pickup or delivery.</p>
+                </article>
+                <article class="about-card">
+                    <i class="bi bi-box-seam"></i>
+                    <h3>Receive</h3>
+                    <p>Pay at the pharmacy when you pick up, or pay cash on delivery.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="about-section">
+            <h2>Who It's For</h2>
+            <div class="about-grid two">
+                <article class="about-card">
+                    <i class="bi bi-person-heart"></i>
+                    <h3>Customers</h3>
+                    <p>See which listed pharmacies have a product available before you go.</p>
+                </article>
+                <article class="about-card">
+                    <i class="bi bi-shop"></i>
+                    <h3>Pharmacies</h3>
+                    <p>List your products, manage orders, and set your own delivery range.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="about-cta">
+            <h2>Ready to find what you need?</h2>
+            <a href="{% url 'categoriesPage' %}">Browse Products</a>
+            <a href="{% url 'contact' %}" class="outline">Contact Us</a>
+        </section>
+    </main>
+
+    {% include 'components/footer.html' %}
+</body>
+</html>

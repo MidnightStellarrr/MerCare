@@ -1,9 +1,11 @@
 from django.contrib import admin
 from .models import Category, Product
-from .models import Pharmacy, Customer, Order, CartItem, WishlistItem, PharmacyProduct, Payout
+from .models import Pharmacy, Customer, Order, CartItem, WishlistItem, PharmacyProduct, Payout, ContactMessage
+from .models import ContactMessage
 
 admin.site.register(Category)
 admin.site.register(Product)
+admin.site.register(ContactMessage)
 
 @admin.register(Customer)
 class CustomerAdmin(admin.ModelAdmin):

@@ -43,6 +43,8 @@ urlpatterns = [
     path('search/', views.search_products, name='search'),
     path('find-pharmacy/', views.find_pharmacy, name='find_pharmacy'),
     path('account/notifications/', views.account_notifications, name='account_notifications'),
+    path('about/', views.about_page, name='about'),
+    path('contact/', views.contact_page, name='contact'),
 ]
 
 # Serve uploaded files (product images, pharmacy documents) in development
