@@ -417,3 +417,43 @@ body, html {
     background-color: #f7f7f7;
     cursor: not-allowed;
 }
+
+/* Password Wrapper */
+.password-wrapper {
+    position: relative;
+    display: block; /* Changed from flex to block for easier absolute positioning */
+    width: 100%;
+}
+
+/* Make sure the input takes full width and has room for the icon */
+.password-wrapper input[type="password"],
+.password-wrapper input[type="text"] {
+    width: 100%;
+    padding-right: 45px; /* Space for the eye icon */
+    box-sizing: border-box;
+}
+
+/* The eye icon styling */
+.toggle-password {
+    position: absolute;
+    right: 15px; /* Distance from the right edge of the input */
+    top: 50%; /* Center vertically */
+    transform: translateY(-50%); /* Perfect vertical centering */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #888;
+    transition: color 0.2s ease-in-out;
+    z-index: 10; /* Ensures it stays on top of the input */
+}
+
+/* Hover effect - Turns Green */
+.toggle-password:hover {
+    color: #2E7D32;
+}
+
+/* Optional: If you want the icon to stay green when the password is visible */
+.toggle-password.active {
+    color: #2E7D32;
+}
