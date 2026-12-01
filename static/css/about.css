@@ -1,8 +1,30 @@
 body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #222; }
 
-.about-hero { padding: 64px 24px; background: #2E7D32; color: #fff; text-align: center; }
-.about-hero h1 { margin: 0 0 12px; font-size: 40px; }
-.about-hero p { margin: 0; }
+.about-hero {
+    padding: 64px 24px;
+    background-image: 
+        linear-gradient(rgba(46, 125, 50, 0.75), rgba(46, 125, 50, 0.75)),
+        url("../images/aboutPage/aboutPage_headerBg.jpg");
+    background-size: cover;
+    background-position: center;
+    min-height: 200px;
+    color: #fff;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.about-hero h1 {
+    margin: 0 0 12px;
+    font-size: 40px;
+}
+
+.about-hero p {
+    margin: 0;
+}
 
 .about-section { max-width: 1000px; margin: 0 auto; padding: 40px 24px 0; text-align: center; }
 .about-section h2 { color: #2E7D32; font-size: 26px; }
