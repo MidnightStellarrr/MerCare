@@ -63,9 +63,6 @@
                             </td>
                             <td>
                                 <div class="row-actions">
-                                    {% if item.can_edit_product %}
-                                        <a href="{% url 'product_edit' item.id %}" class="link-edit">Edit Details</a>
-                                    {% endif %}
                                     <a href="{% url 'inventory_edit' item.id %}" class="link-edit">Edit</a>
                                     <form action="{% url 'inventory_delete' item.id %}" method="POST"
                                         onsubmit="return confirm('Remove this product from your inventory?');">

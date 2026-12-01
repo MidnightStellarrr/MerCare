@@ -16,14 +16,57 @@
             </p>
             <a href="{% url 'dashboard_inventory' %}" class="btn-pill">Back to Inventory</a>
         {% else %}
-            <form method="POST">
+            <form method="POST" enctype="multipart/form-data">
                 {% csrf_token %}
 
-                <div class="field">
-                    <label for="{{ form.product.id_for_label }}">Product</label>
-                    {{ form.product }}
-                    {% for e in form.product.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
-                </div>
+                {% if editing %}
+                    <div hidden>{{ form.product }}</div>
+
+                    {% if details_form %}
+                        <h3 class="sub-title">Product Details</h3>
+
+                        {% for e in details_form.non_field_errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="{{ details_form.category.id_for_label }}">Category</label>
+                                {{ details_form.category }}
+                                {% for e in details_form.category.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                            </div>
+                            <div class="field">
+                                <label for="{{ details_form.sub_category.id_for_label }}">{{ details_form.sub_category.label }}</label>
+                                {{ details_form.sub_category }}
+                                {% for e in details_form.sub_category.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="{{ details_form.name.id_for_label }}">{{ details_form.name.label }}</label>
+                            {{ details_form.name }}
+                            {% for e in details_form.name.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                        </div>
+
+                        <div class="field">
+                            <label for="{{ details_form.image.id_for_label }}">{{ details_form.image.label }}</label>
+                            {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="" class="img-preview">
+                            {% endif %}
+                            {{ details_form.image }}
+                            <small class="field-hint">JPG, PNG, or WebP, max 2MB. Leave empty to keep the current photo.</small>
+                            {% for e in details_form.image.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                        </div>
+
+                        <h3 class="sub-title">Your Listing</h3>
+                    {% else %}
+                        <p class="empty-note">Product details can't be changed here, because the product is shared with the MerCare catalog or other pharmacies. You can still edit your price and stock.</p>
+                    {% endif %}
+                {% else %}
+                    <div class="field">
+                        <label for="{{ form.product.id_for_label }}">Product</label>
+                        {{ form.product }}
+                        {% for e in form.product.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                    </div>
+                {% endif %}
 
                 <div class="field-row">
                     <div class="field">

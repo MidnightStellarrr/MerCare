@@ -712,24 +712,6 @@ def inventory_add(request):
 
 
 @pharmacy_required
-def inventory_edit(request, item_id):
-    item = get_object_or_404(PharmacyProduct, pk=item_id, pharmacy=request.pharmacy)
-    form = PharmacyProductForm(request.POST or None, instance=item, pharmacy=request.pharmacy)
-
-    if request.method == 'POST' and form.is_valid():
-        form.save()
-        messages.success(request, f'{item.product.name} updated.')
-        return redirect('dashboard_inventory')
-
-    return render(request, 'dashboard/inventory_form.html', {
-        'active_page': 'inventory',
-        'form': form,
-        'editing': True,
-        'item': item,
-    })
-
-
-@pharmacy_required
 def inventory_toggle(request, item_id):
     if request.method == 'POST':
         item = get_object_or_404(PharmacyProduct, pk=item_id, pharmacy=request.pharmacy)
@@ -917,28 +899,45 @@ def product_new(request):
         'editing': False,
     })
 
-
 @pharmacy_required
-def product_edit(request, item_id):
+def inventory_edit(request, item_id):
     item = get_object_or_404(PharmacyProduct.objects.select_related('product'),
-                            pk=item_id, pharmacy=request.pharmacy)
-    if not item.can_edit_product:
-        messages.error(request, 'You can only edit the details of products you created that no other pharmacy sells.')
-        return redirect('dashboard_inventory')
+                                pk=item_id, pharmacy=request.pharmacy)
 
-    form = ProductDetailsForm(request.POST or None, request.FILES or None, instance=item.product)
+    form = PharmacyProductForm(request.POST or None, instance=item, pharmacy=request.pharmacy)
 
-    if request.method == 'POST' and form.is_valid():
-        form.save()
-        messages.success(request, f'{item.product.name} details updated.')
-        return redirect('dashboard_inventory')
+    # Product details can only be changed if this pharmacy created it and nobody else sells it
+    details_form = None
+    if item.can_edit_product:
+        details_form = ProductDetailsForm(request.POST or None, request.FILES or None,
+                                            instance=item.product, prefix='details')
 
-    return render(request, 'dashboard/product_form.html', {
+    if request.method == 'POST':
+        valid = form.is_valid()
+        if details_form is not None:
+            valid = details_form.is_valid() and valid   # check both so every error shows
+
+        if valid:
+            with transaction.atomic():
+                form.save()
+                if details_form is not None:
+                    details_form.save()
+            messages.success(request, f'{item.product.name} updated.')
+            return redirect('dashboard_inventory')
+
+    return render(request, 'dashboard/inventory_form.html', {
         'active_page': 'inventory',
         'form': form,
+        'details_form': details_form,
         'editing': True,
         'item': item,
     })
+
+
+@pharmacy_required
+def product_edit(request, item_id):
+    # Merged into the Edit page
+    return redirect('inventory_edit', item_id=item_id)
 
 # ---------- Address search + checkout ----------
 
