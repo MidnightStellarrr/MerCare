@@ -12,7 +12,8 @@
         {% if not editing and not form.fields.product.queryset.exists %}
             <p class="empty-note">
                 Every product in the catalog is already in your inventory.
-                New products are added to the catalog by the MerCare team.
+                Every product in the catalog is already in your inventory.
+                <a href="{% url 'product_new' %}">Create a new product</a> to add something else.
             </p>
             <a href="{% url 'dashboard_inventory' %}" class="btn-pill">Back to Inventory</a>
         {% else %}
