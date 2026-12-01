@@ -601,56 +601,71 @@
     </footer>
 
 <script>
+    /* ---------- Filter pills ---------- */
     const filterBtns = document.querySelectorAll('.filter-btn');
 
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            // Remove active class from all buttons
             filterBtns.forEach(b => b.classList.remove('active'));
-            // Add active class to the clicked button
             btn.classList.add('active');
         });
-
-        // 1. Initialize the map (center it on a default location initially)
-        var map = L.map('map').setView([14.5995, 120.9842], 13);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-
-        // 2. Get the user's actual location
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(function(position) {
-                var lat = position.coords.latitude;
-                var lon = position.coords.longitude;
-                
-                // Move map to user's location
-                map.setView([lat, lon], 15);
-                
-                // Add a marker for the user
-                L.marker([lat, lon]).addTo(map).bindPopup("You are here");
-
-                // 3. Query Overpass API for pharmacies near these coordinates
-                // We search within a 2000 meter (2km) radius
-                var overpassQuery = `
-                    [out:json];
-                    node["amenity"="pharmacy"](around:2000, ${lat}, ${lon});
-                    out;
-                `;
-                
-                fetch('https://overpass-api.de/api/interpreter', {
-                    method: 'POST',
-                    body: overpassQuery
-                })
-                .then(response => response.json())
-                .then(data => {
-                    // 4. Loop through the results and put them on the map
-                    data.elements.forEach(pharmacy => {
-                        L.marker([pharmacy.lat, pharmacy.lon])
-                            .addTo(map)
-                            .bindPopup(pharmacy.tags.name || "Pharmacy");
-                    });
-                });
-            });
-        }
     });
+
+    /* ---------- Nearby pharmacies map ---------- */
+    // Shown until (or unless) the visitor shares their location
+    const DEFAULT_CENTER = [14.5995, 120.9842];
+
+    const map = L.map('map', { scrollWheelZoom: false }).setView(DEFAULT_CENTER, 13);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        referrerPolicy: 'origin'   // sends the Referer that OpenStreetMap requires
+    }).addTo(map);
+
+    const pharmacyLayer = L.layerGroup().addTo(map);
+
+    function loadPharmacies(lat, lon) {
+        // Every pharmacy within 2 km, from OpenStreetMap's Overpass API
+        const query = `[out:json][timeout:25];node["amenity"="pharmacy"](around:2000,${lat},${lon});out;`;
+
+        fetch('https://overpass-api.de/api/interpreter', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'data=' + encodeURIComponent(query)
+        })
+            .then(response => {
+                if (!response.ok) throw new Error('Overpass returned ' + response.status);
+                return response.json();
+            })
+            .then(data => {
+                pharmacyLayer.clearLayers();
+                data.elements.forEach(pharmacy => {
+                    // textContent keeps OpenStreetMap names from being treated as HTML
+                    const popup = document.createElement('div');
+                    popup.textContent = (pharmacy.tags && pharmacy.tags.name) || 'Pharmacy';
+                    L.marker([pharmacy.lat, pharmacy.lon]).addTo(pharmacyLayer).bindPopup(popup);
+                });
+            })
+            .catch(error => console.error('Could not load pharmacies:', error));
+    }
+
+    function showUser(lat, lon) {
+        map.setView([lat, lon], 15);
+        L.circleMarker([lat, lon], {
+            radius: 8, color: '#fff', weight: 2, fillColor: '#1976d2', fillOpacity: 1
+        }).addTo(map).bindPopup('You are here');
+        loadPharmacies(lat, lon);
+    }
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            position => showUser(position.coords.latitude, position.coords.longitude),
+            () => loadPharmacies(DEFAULT_CENTER[0], DEFAULT_CENTER[1])   // location denied: use the default area
+        );
+    } else {
+        loadPharmacies(DEFAULT_CENTER[0], DEFAULT_CENTER[1]);
+    }
 </script>
 </body>
 </html>
