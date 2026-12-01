@@ -150,6 +150,8 @@ def category_detail(request, category_slug):
     selected_pharmacies = [int(i) for i in request.GET.getlist('pharmacy') if i.isdecimal()]
     min_price = parse_price(request.GET.get('min'))
     max_price = parse_price(request.GET.get('max'))
+    if min_price is not None and max_price is not None and min_price > max_price:
+        min_price, max_price = max_price, min_price
     sort = request.GET.get('sort', 'name')
     selected_delivery = request.GET.get('delivery', '')
 

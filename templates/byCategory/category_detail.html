@@ -390,5 +390,19 @@
 
     </main>
     {% include 'components/footer.html' %}
+
+<script>
+    const filterForm = document.getElementById('filter-form');
+
+    // Radios and checkboxes apply immediately
+    filterForm.querySelectorAll('input[type=radio], input[type=checkbox]').forEach(input => {
+        input.addEventListener('change', () => filterForm.submit());
+    });
+
+    // Price applies when you leave the box or press Enter
+    filterForm.querySelectorAll('input[type=number]').forEach(input => {
+        input.addEventListener('change', () => filterForm.requestSubmit());
+    });
+</script>
 </body>
 </html>

@@ -40,12 +40,14 @@
             <span class="profile-pic">
                 {% if user.customer.profile_picture %}
                     <img src="{{ user.customer.profile_picture.url }}" alt="">
+                {% elif user.pharmacy %}
+                    {{ user.pharmacy.name|first|upper }}
                 {% else %}
                     {{ user.first_name|default:user.email|first|upper }}
                 {% endif %}
             </span>
             <span class="profile-info">
-                <span class="profile-name">{{ user.first_name|default:user.email }}</span>
+                <span class="profile-name">{% if user.pharmacy %}{{ user.pharmacy.name }}{% else %}{{ user.first_name|default:user.email }}{% endif %}</span>
                 <span class="profile-email">{{ user.email }}</span>
             </span>
             <span class="caret">▾</span>
