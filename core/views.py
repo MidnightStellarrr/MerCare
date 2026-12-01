@@ -30,7 +30,7 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .models import (Pharmacy, Customer, Order, Product, CartItem, WishlistItem,
-                    PharmacyProduct, Payout)
+                    PharmacyProduct, Payout, Notification)
 User = get_user_model()
 
 T = 'registration/register_pharmacy/'
@@ -802,6 +802,14 @@ def order_update(request, order_id):
             order.save(update_fields=['status', 'completed_at'])
             if order.status == 'cancelled':
                 restock(order)
+            updates = {
+                'to_receive': ('Out for delivery', 'is out for delivery.'),
+                'completed': ('Order completed', 'has been completed.'),
+                'cancelled': ('Order cancelled', 'was cancelled by the pharmacy.'),
+            }
+            if order.status in updates:
+                title, text = updates[order.status]
+                notify(order, title, f'Your order {order.order_number} {text}')
             messages.success(request, f'Order {order.order_number} updated: {order.get_status_display()}.')
         else:
             messages.error(request, 'That action is not available for this order.')
@@ -987,22 +995,26 @@ def place_orders(customer, groups, choices):
                 if not deleted or not reserved:
                     raise OutOfStock(item.product.name)
 
-                Order.objects.create(
+                order = Order.objects.create(
                     customer=customer, pharmacy=group['pharmacy'], product=item.product,
                     quantity=item.quantity, unit_price=item.unit_price,
                     fulfillment=fulfillment,
                     status='to_deliver' if is_delivery else 'to_pay_onsite',
                     delivery_address=customer.address if is_delivery else '',
                     delivery_distance_km=(Decimal(f"{group['distance']:.1f}")
-                                          if is_delivery else None),
+                                            if is_delivery else None),
                 )
+
+                notify(order, 'Order placed',
+                    f'Your order {order.order_number} for {item.product.name} '
+                    f'from {group["pharmacy"].name} was placed.')
 
 
 @customer_required
 def checkout(request):
     customer = request.customer
     items = list(CartItem.objects.filter(customer=customer, listing__isnull=False)
-                 .select_related('product', 'listing__pharmacy'))
+                    .select_related('product', 'listing__pharmacy'))
 
     # One group per pharmacy, because each has its own delivery rules
     groups, problems = {}, []
@@ -1068,6 +1080,7 @@ def cancel_order(request, order_id):
             changed = Order.objects.filter(pk=order.pk, status='to_pay_onsite').update(status='cancelled')
             if changed:
                 restock(order)
+                notify(order, 'Order cancelled', f'You cancelled order {order.order_number}.')
         if changed:
             messages.success(request, 'Reservation cancelled.')
     return redirect('account_orders')
@@ -1101,4 +1114,29 @@ def find_pharmacy(request):
     return render(request, 'find_pharmacy.html', {
         'pharmacy_data': pharmacy_data,
         'saved_location': saved_location,
+    })
+
+# ---------- Notifications ----------
+
+def notify(order, title, message):
+    """Creates a notification for the customer who owns the order."""
+    Notification.objects.create(
+        customer=order.customer, order=order, title=title, message=message[:255])
+
+
+@customer_required
+def account_notifications(request):
+    notifications = (Notification.objects
+                    .filter(customer=request.customer)
+                    .select_related('order'))
+    page_obj = Paginator(notifications, 15).get_page(request.GET.get('page'))
+
+    # Load the page first, so new ones are still highlighted on this visit
+    page_obj.object_list = list(page_obj.object_list)
+    unread_ids = [n.pk for n in page_obj.object_list if not n.is_read]
+    Notification.objects.filter(pk__in=unread_ids).update(is_read=True)
+
+    return render(request, 'account/notifications.html', {
+        'active_page': 'notifications',
+        'page_obj': page_obj,
     })

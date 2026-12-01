@@ -760,3 +760,61 @@ a.btn-solid {
     font-size: 18px;
     font-weight: 700;
 }
+
+/* ===== NOTIFICATIONS ===== */
+.notif-item {
+    margin-bottom: 12px;
+    padding: 14px 18px;
+    border: 1px solid #ddd;
+    border-radius: 14px;
+}
+
+.notif-item.unread {
+    border-color: #2E7D32;
+    background: #f1f8e9;
+}
+
+.notif-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.notif-top h3 { margin: 0; font-size: 14px; }
+.notif-top small { color: #888; font-size: 11px; }
+.notif-item p { margin: 8px 0; font-size: 13px; }
+.notif-item a, .notif-pages a { color: #2E7D32; font-size: 12px; font-weight: 700; }
+
+.notif-new {
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #2E7D32;
+    color: #fff;
+    font-size: 10px;
+}
+
+.notif-pages {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 20px;
+    font-size: 12px;
+}
+
+.menu-badge {
+    margin-left: auto;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: #c62828;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}

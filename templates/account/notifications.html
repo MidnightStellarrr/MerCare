@@ -1,0 +1,37 @@
+{% extends 'account/account_base.html' %}
+{% block title %}Notifications{% endblock %}
+
+{% block account_content %}
+
+    <h2 class="section-title">Notifications</h2>
+
+    {% for n in page_obj %}
+        <article class="notif-item {% if not n.is_read %}unread{% endif %}">
+            <div class="notif-top">
+                <h3>{{ n.title }}{% if not n.is_read %} <span class="notif-new">New</span>{% endif %}</h3>
+                <small>{{ n.created_at|date:"M d, Y · g:i A" }}</small>
+            </div>
+            <p>{{ n.message }}</p>
+            {% if n.order and n.order.status != 'cancelled' %}
+                <a href="{% url 'account_orders' %}?status={{ n.order.status }}">View order</a>
+            {% endif %}
+        </article>
+    {% empty %}
+        <div class="orders-empty">
+            <p>You have no notifications yet.</p>
+        </div>
+    {% endfor %}
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="notif-pages">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">Newer</a>
+            {% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Older</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+
+{% endblock %}

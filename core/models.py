@@ -100,6 +100,10 @@ class Customer(models.Model):
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
 
+    @property
+    def unread_count(self):
+        return self.notifications.filter(is_read=False).count()
+
 class Order(models.Model):
     STATUS = [
         ('to_pay_onsite', 'To Pay Onsite'),
@@ -244,3 +248,18 @@ class Payout(models.Model):
 
     def __str__(self):
         return f'{self.pharmacy.name}: ₱{self.amount}'
+
+class Notification(models.Model):
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='notifications')
+    order = models.ForeignKey(Order, null=True, blank=True,
+                            on_delete=models.CASCADE, related_name='notifications')
+    title = models.CharField(max_length=100)
+    message = models.CharField(max_length=255)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+
+    def __str__(self):
+        return self.title
