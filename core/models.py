@@ -2,6 +2,7 @@ from django.db import models
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+import uuid
 
 class Category(models.Model):
     name = models.CharField(max_length=100)
@@ -80,6 +81,12 @@ class Pharmacy(models.Model):
     def masked_account_number(self):
         return f'•••• {self.account_number[-4:]}' if self.account_number else ''
 
+    # Delivery
+    offers_delivery = models.BooleanField(default=False)
+    delivery_radius_km = models.DecimalField(max_digits=5, decimal_places=1, default=5)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+
 class Customer(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='customer')
     phone = models.CharField(max_length=20)
@@ -89,6 +96,9 @@ class Customer(models.Model):
 
     def __str__(self):
         return self.user.first_name or self.user.email
+
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
 
 class Order(models.Model):
     STATUS = [
@@ -114,6 +124,8 @@ class Order(models.Model):
     status = models.CharField(max_length=20, choices=STATUS, default='to_pay_onsite')
     created_at = models.DateTimeField(auto_now_add=True)
     completed_at = models.DateTimeField(null=True, blank=True) 
+    delivery_address = models.CharField(max_length=255, blank=True)
+    delivery_distance_km = models.DecimalField(max_digits=5, decimal_places=1, null=True, blank=True)
 
     class Meta:
         ordering = ['-created_at']

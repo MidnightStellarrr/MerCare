@@ -1,0 +1,9 @@
+<div class="loc-picker" data-search-url="{% url 'geocode' %}" data-lat="#{{ lat_id }}" data-lng="#{{ lng_id }}">
+    <div class="loc-search">
+        <input type="text" class="loc-search-input" placeholder="Search an address (street, barangay, city)">
+        <button type="button" class="loc-btn loc-search-btn">Search</button>
+        <button type="button" class="loc-btn loc-btn-outline loc-here-btn">Use my location</button>
+    </div>
+    <div class="loc-map"></div>
+    <p class="loc-status">Search, or click the map to drop the pin. Drag it to fine-tune.</p>
+</div>

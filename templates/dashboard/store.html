@@ -1,4 +1,5 @@
 {% extends 'dashboard/dashboard_base.html' %}
+{% load static %}
 {% block title %}Store Profile{% endblock %}
 
 {% block dash_content %}
@@ -68,6 +69,37 @@
         </form>
     </section>
 
+    <!-- Delivery & location -->
+    <section class="panel">
+        <h2 class="panel-title">Delivery &amp; Store Location</h2>
+        <p class="empty-note">Set your exact store location. Customers inside your delivery radius can choose delivery at checkout.</p>
+
+        {% for e in delivery_form.non_field_errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delivery">
+            {{ delivery_form.latitude }}
+            {{ delivery_form.longitude }}
+
+            {% include 'components/location_picker.html' with lat_id=delivery_form.latitude.id_for_label lng_id=delivery_form.longitude.id_for_label %}
+
+            <div class="field check-row" style="margin-top:16px;">
+                {{ delivery_form.offers_delivery }}
+                <label for="{{ delivery_form.offers_delivery.id_for_label }}">{{ delivery_form.offers_delivery.label }}</label>
+            </div>
+
+            <div class="field">
+                <label for="{{ delivery_form.delivery_radius_km.id_for_label }}">{{ delivery_form.delivery_radius_km.label }}</label>
+                {{ delivery_form.delivery_radius_km }}
+                <small class="field-hint">Measured in a straight line from your store pin.</small>
+                {% for e in delivery_form.delivery_radius_km.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+            </div>
+
+            <button type="submit" class="btn-solid">Save Delivery Settings</button>
+        </form>
+    </section>
+
     <!-- License -->
     <section class="panel">
         <h2 class="panel-title">FDA License to Operate</h2>
@@ -121,5 +153,15 @@
             </li>
         </ul>
     </section>
+
+{% block extra_head %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="{% static 'css/location_picker.css' %}">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/location_picker.js' %}"></script>
+{% endblock %}
 
 {% endblock %}

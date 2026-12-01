@@ -48,7 +48,7 @@
                 <h3>Order Summary</h3>
                 <div class="summary-row"><span>Items</span><span>{{ items|length }}</span></div>
                 <div class="summary-row total"><span>Total</span><span>₱{{ total|floatformat:"2g" }}</span></div>
-                <button type="button" class="btn-solid" disabled title="Reservations are coming soon">Reserve for Pickup</button>
+                <a href="{% url 'checkout' %}" class="btn-solid">Proceed to Checkout</a>
                 <p class="field-hint">Reservation is coming soon.</p>
             </aside>
 

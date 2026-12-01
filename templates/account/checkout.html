@@ -1,0 +1,96 @@
+{% extends 'account/account_base.html' %}
+{% load static %}
+{% block title %}Checkout{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="{% static 'css/location_picker.css' %}">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block account_content %}
+
+    <h2 class="section-title">Checkout</h2>
+
+    {% if not has_items %}
+        <div class="orders-empty">
+            <p>Your cart is empty.</p>
+            <a href="{% url 'categoriesPage' %}" class="btn-pill">Browse Categories</a>
+        </div>
+    {% else %}
+
+        {% for problem in problems %}
+            <p class="account-message error">{{ problem }}</p>
+        {% endfor %}
+
+        <!-- Delivery location -->
+        <section class="panel">
+            <h3 class="panel-title">Delivery location</h3>
+            <p class="field-hint">Only needed if you want delivery. Pharmacies deliver within their own range.</p>
+
+            <form action="{% url 'checkout_location' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="latitude" id="loc_lat" value="{{ customer.latitude|default_if_none:'' }}">
+                <input type="hidden" name="longitude" id="loc_lng" value="{{ customer.longitude|default_if_none:'' }}">
+
+                {% include 'components/location_picker.html' with lat_id='loc_lat' lng_id='loc_lng' %}
+
+                <div class="field" style="margin-top:14px;">
+                    <label for="loc_address">Delivery address</label>
+                    <input type="text" id="loc_address" name="address" value="{{ customer.address }}" required>
+                </div>
+                <button type="submit" class="btn-solid">Save Location</button>
+            </form>
+        </section>
+
+        <!-- Order -->
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for group in groups %}
+                <section class="checkout-group">
+                    <h3>{{ group.pharmacy.name }}</h3>
+
+                    {% for item in group.items %}
+                        <div class="checkout-line">
+                            <span>{{ item.product.name }} <small>× {{ item.quantity }}</small></span>
+                            <span>₱{{ item.subtotal|floatformat:"2g" }}</span>
+                        </div>
+                    {% endfor %}
+
+                    <div class="fulfil-options">
+                        <label class="fulfil-option">
+                            <input type="radio" name="fulfillment_{{ group.pharmacy.id }}" value="pickup" checked>
+                            <span>Pick up at the pharmacy
+                                <small>Your items are reserved when you place the order. Pay at the pharmacy.</small>
+                            </span>
+                        </label>
+
+                        <label class="fulfil-option {% if not group.can_deliver %}disabled{% endif %}">
+                            <input type="radio" name="fulfillment_{{ group.pharmacy.id }}" value="delivery"
+                                   {% if not group.can_deliver %}disabled{% endif %}>
+                            <span>Delivery
+                                {% if group.can_deliver %}
+                                    <small>{{ group.distance|floatformat:1 }} km away, within this pharmacy's range. Cash on delivery.</small>
+                                {% else %}
+                                    <small class="reason">{{ group.reason }}</small>
+                                {% endif %}
+                            </span>
+                        </label>
+                    </div>
+                </section>
+            {% endfor %}
+
+            <div class="checkout-total"><span>Total</span><span>₱{{ total|floatformat:"2g" }}</span></div>
+
+            <button type="submit" class="btn-solid" {% if problems %}disabled{% endif %}>Place Order</button>
+            <p class="field-hint">No online payment yet. Pay at pickup or on delivery.</p>
+        </form>
+
+    {% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/location_picker.js' %}"></script>
+{% endblock %}

@@ -37,6 +37,9 @@ urlpatterns = [
     path('dashboard/store/', views.dashboard_store, name='dashboard_store'),
     path('dashboard/inventory/new/', views.product_new, name='product_new'),
     path('dashboard/inventory/<int:item_id>/product/', views.product_edit, name='product_edit'),
+    path('api/geocode/', views.geocode_view, name='geocode'),
+    path('checkout/', views.checkout, name='checkout'),
+    path('checkout/location/', views.checkout_location, name='checkout_location'),
 ]
 
 # Serve uploaded files (product images, pharmacy documents) in development

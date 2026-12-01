@@ -8,6 +8,8 @@
     <title>{% block title %}Your Account{% endblock %} - MerCare</title>
     <link rel="stylesheet" href="{% static 'css/account.css' %}">
     <link rel="stylesheet" href="{% static 'css/footer.css' %}">
+
+    {% block extra_head %}{% endblock %} 
 </head>
 <body>
 
@@ -74,6 +76,6 @@
     </main>
 
     {% include 'components/footer.html' %}
-
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

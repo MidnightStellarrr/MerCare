@@ -207,3 +207,20 @@ class ProductDetailsForm(forms.ModelForm):
 
     def clean_image(self):
         return check_product_image(self.cleaned_data['image'])
+
+class DeliverySettingsForm(forms.ModelForm):
+    class Meta:
+        model = Pharmacy
+        fields = ['offers_delivery', 'delivery_radius_km', 'latitude', 'longitude']
+        widgets = {'latitude': forms.HiddenInput, 'longitude': forms.HiddenInput}
+        labels = {'offers_delivery': 'We deliver to customers', 'delivery_radius_km': 'Delivery radius (km)'}
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get('offers_delivery'):
+            radius = cleaned.get('delivery_radius_km')
+            if radius is None or radius <= 0:
+                self.add_error('delivery_radius_km', 'Enter a radius greater than zero.')
+            if cleaned.get('latitude') is None or cleaned.get('longitude') is None:
+                self.add_error(None, 'Drop a pin on the map to set your store location before turning delivery on.')
+        return cleaned

@@ -15,6 +15,10 @@
         <article class="order-card">
             <p class="order-number">Order #: {{ order.order_number }}</p>
 
+            {% if order.fulfillment == 'delivery' %}
+                <small class="cell-sub">{{ order.delivery_address }}{% if order.delivery_distance_km is not None %} ({{ order.delivery_distance_km }} km){% endif %}</small>
+            {% endif %}
+
             <div class="order-row">
                 <div class="order-img">
                     {% if order.product.image %}

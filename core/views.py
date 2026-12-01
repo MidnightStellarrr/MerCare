@@ -4,12 +4,16 @@ from functools import wraps
 from django.utils import timezone
 from decimal import Decimal, InvalidOperation
 from django.core.paginator import Paginator
+from django.db.models import F
+from django.http import JsonResponse
+from django.urls import reverse
+from .services import delivery_check, geocode
 
 from django.db.models import Count, DecimalField, F, Sum
 
 from .forms import (PharmacyProductForm, StoreProfileForm, LicenseRenewalForm,
                     PayoutAccountForm, SETTLEMENT_PROVIDERS,
-                    NewProductForm, ProductDetailsForm)
+                    NewProductForm, ProductDetailsForm, DeliverySettingsForm)
 from django.contrib.auth import (authenticate, get_user_model, login, logout, update_session_auth_hash)
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
@@ -78,7 +82,7 @@ def category_detail(request, category_slug):
 
     # Sidebar options come from the whole category, before any filtering
     sub_categories = (base.order_by('product__sub_category')
-                      .values_list('product__sub_category', flat=True).distinct())
+                        .values_list('product__sub_category', flat=True).distinct())
     pharmacies = Pharmacy.objects.filter(pk__in=base.values('pharmacy_id')).order_by('name')
 
     # Filters from the query string
@@ -87,6 +91,7 @@ def category_detail(request, category_slug):
     min_price = parse_price(request.GET.get('min'))
     max_price = parse_price(request.GET.get('max'))
     sort = request.GET.get('sort', 'name')
+    selected_delivery = request.GET.get('delivery', '')
 
     listings = base
     if selected_sub:
@@ -97,6 +102,10 @@ def category_detail(request, category_slug):
         listings = listings.filter(price__gte=min_price)
     if max_price is not None:
         listings = listings.filter(price__lte=max_price)
+    if selected_delivery == 'yes':
+        listings = listings.filter(pharmacy__offers_delivery=True)
+    elif selected_delivery == 'no':
+        listings = listings.filter(pharmacy__offers_delivery=False)
 
     sort_options = [
         ('name', 'Name (A–Z)'),
@@ -135,9 +144,16 @@ def category_detail(request, category_slug):
         'sort_options': sort_options,
         'qs': params.urlencode(),
         'wished_ids': wished_ids,
-        'filters_active': bool(selected_sub or selected_pharmacies
+        'selected_delivery': selected_delivery,
+        'filters_active': bool(selected_sub or selected_pharmacies or selected_delivery
                             or min_price is not None or max_price is not None),
     })
+
+    for listing in page_obj:
+        if customer and listing.pharmacy.offers_delivery:
+            ok, km, _ = delivery_check(listing.pharmacy, customer)
+            listing.delivery_status = 'in' if ok else ('out' if km is not None else '')
+            listing.delivery_km = km
 
 
 # ---------- Login / logout ----------
@@ -724,6 +740,8 @@ def order_update(request, order_id):
             if order.status == 'completed':
                 order.completed_at = timezone.now()
             order.save(update_fields=['status', 'completed_at'])
+            if order.status == 'cancelled':
+                restock(order)
             messages.success(request, f'Order {order.order_number} updated: {order.get_status_display()}.')
         else:
             messages.error(request, 'That action is not available for this order.')
@@ -766,6 +784,7 @@ def dashboard_store(request):
     initial = {'fullname': request.user.first_name}
 
     store_form = StoreProfileForm(instance=fresh, initial=initial)
+    delivery_form = DeliverySettingsForm(instance=fresh)
     license_form = LicenseRenewalForm(
         pharmacy=pharmacy,
         initial={'lto_number': pharmacy.lto_number, 'lto_expiry': pharmacy.lto_expiry},
@@ -781,6 +800,13 @@ def dashboard_store(request):
                 request.user.first_name = store_form.cleaned_data['fullname']
                 request.user.save(update_fields=['first_name'])
                 messages.success(request, 'Store details updated.')
+                return redirect('dashboard_store')
+
+        elif action == 'delivery':
+            delivery_form = DeliverySettingsForm(request.POST, instance=fresh)
+            if delivery_form.is_valid():
+                delivery_form.save()
+                messages.success(request, 'Delivery settings updated.')
                 return redirect('dashboard_store')
 
         elif action == 'license':
@@ -801,6 +827,7 @@ def dashboard_store(request):
         'pharmacy': pharmacy,
         'lto_days_left': (pharmacy.lto_expiry - timezone.localdate()).days,
         'store_form': store_form,
+        'delivery_form': delivery_form,
         'license_form': license_form,
     })
 
@@ -842,3 +869,145 @@ def product_edit(request, item_id):
         'editing': True,
         'item': item,
     })
+
+# ---------- Address search + checkout ----------
+
+@login_required
+def geocode_view(request):
+    """Used by the map pickers: turns an address into coordinates."""
+    query = request.GET.get('q', '').strip()[:200]
+    result = geocode(query) if query else None
+    if not result:
+        return JsonResponse({'found': False})
+    lat, lon, label = result
+    return JsonResponse({'found': True, 'lat': lat, 'lon': lon, 'label': label})
+
+
+@customer_required
+def checkout_location(request):
+    """Saves the customer's delivery pin and address."""
+    if request.method == 'POST':
+        try:
+            lat = Decimal(request.POST.get('latitude', '')).quantize(Decimal('0.000001'))
+            lon = Decimal(request.POST.get('longitude', '')).quantize(Decimal('0.000001'))
+        except InvalidOperation:
+            messages.error(request, 'Drop a pin on the map first.')
+            return redirect('checkout')
+
+        address = request.POST.get('address', '').strip()[:255]
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180) or not address:
+            messages.error(request, 'Enter your address and drop a pin on the map.')
+        else:
+            customer = request.customer
+            customer.latitude, customer.longitude, customer.address = lat, lon, address
+            customer.save(update_fields=['latitude', 'longitude', 'address'])
+            messages.success(request, 'Delivery location saved.')
+    return redirect('checkout')
+
+
+class OutOfStock(Exception):
+    pass
+
+
+def place_orders(customer, groups, choices):
+    """Creates the orders, reserves stock, and clears the cart. All or nothing."""
+    with transaction.atomic():
+        for group in groups:
+            fulfillment = choices[group['pharmacy'].id]
+            is_delivery = fulfillment == 'delivery'
+
+            for item in group['items']:
+                # Remove the cart line first, so a double click can't order it twice
+                deleted, _ = CartItem.objects.filter(pk=item.pk, quantity=item.quantity).delete()
+                # Deduct stock only if there is still enough
+                reserved = PharmacyProduct.objects.filter(
+                    pk=item.listing.pk, is_available=True, stock__gte=item.quantity
+                ).update(stock=F('stock') - item.quantity)
+
+                if not deleted or not reserved:
+                    raise OutOfStock(item.product.name)
+
+                Order.objects.create(
+                    customer=customer, pharmacy=group['pharmacy'], product=item.product,
+                    quantity=item.quantity, unit_price=item.unit_price,
+                    fulfillment=fulfillment,
+                    status='to_deliver' if is_delivery else 'to_pay_onsite',
+                    delivery_address=customer.address if is_delivery else '',
+                    delivery_distance_km=(Decimal(f"{group['distance']:.1f}")
+                                          if is_delivery else None),
+                )
+
+
+@customer_required
+def checkout(request):
+    customer = request.customer
+    items = list(CartItem.objects.filter(customer=customer, listing__isnull=False)
+                 .select_related('product', 'listing__pharmacy'))
+
+    # One group per pharmacy, because each has its own delivery rules
+    groups, problems = {}, []
+    for item in items:
+        listing = item.listing
+        if not (listing.is_available and listing.stock >= item.quantity):
+            problems.append(f'{item.product.name} ({listing.pharmacy.name}) is no longer available '
+                            f'in that quantity. Please update your cart.')
+        group = groups.setdefault(listing.pharmacy_id,
+                                  {'pharmacy': listing.pharmacy, 'items': [], 'total': Decimal('0')})
+        group['items'].append(item)
+        group['total'] += item.subtotal
+
+    groups = list(groups.values())
+    for group in groups:
+        ok, km, reason = delivery_check(group['pharmacy'], customer)
+        group.update(can_deliver=ok, distance=km, reason=reason)
+
+    total = sum((g['total'] for g in groups), Decimal('0'))
+
+    if request.method == 'POST' and items and not problems:
+        choices = {}
+        for group in groups:
+            pid = group['pharmacy'].id
+            choice = request.POST.get(f'fulfillment_{pid}', 'pickup')
+            if choice == 'delivery' and not group['can_deliver']:
+                messages.error(request, f"{group['pharmacy'].name} can't deliver to your location. "
+                                        f"Choose pickup or change your location.")
+                return redirect('checkout')
+            choices[pid] = 'delivery' if choice == 'delivery' else 'pickup'
+
+        try:
+            place_orders(customer, groups, choices)
+        except OutOfStock as e:
+            messages.error(request, f'We could not reserve {e}. Please check your cart and try again.')
+            return redirect('account_cart')
+
+        messages.success(request, 'Order placed! Your items are reserved.')
+        tab = 'to_pay_onsite' if 'pickup' in choices.values() else 'to_deliver'
+        return redirect(f"{reverse('account_orders')}?status={tab}")
+
+    return render(request, 'account/checkout.html', {
+        'active_page': 'cart',
+        'customer': customer,
+        'groups': groups,
+        'problems': problems,
+        'total': total,
+        'has_items': bool(items),
+    })
+
+
+def restock(order):
+    """Give a cancelled order's items back to the pharmacy's stock."""
+    PharmacyProduct.objects.filter(pharmacy=order.pharmacy, product=order.product).update(
+        stock=F('stock') + order.quantity)
+
+@login_required
+def cancel_order(request, order_id):
+    customer = getattr(request.user, 'customer', None)
+    if request.method == 'POST' and customer:
+        order = get_object_or_404(Order, pk=order_id, customer=customer)
+        with transaction.atomic():
+            changed = Order.objects.filter(pk=order.pk, status='to_pay_onsite').update(status='cancelled')
+            if changed:
+                restock(order)
+        if changed:
+            messages.success(request, 'Reservation cancelled.')
+    return redirect('account_orders')

@@ -1,0 +1,53 @@
+.loc-picker { margin: 12px 0; }
+
+.loc-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.loc-search-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 9px 16px;
+    border: 1px solid #ccc;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.loc-search-input:focus {
+    outline: none;
+    border-color: #2E7D32;
+}
+
+.loc-btn {
+    padding: 8px 16px;
+    border: 1px solid #2E7D32;
+    border-radius: 999px;
+    background: #2E7D32;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.loc-btn-outline {
+    background: #fff;
+    color: #2E7D32;
+}
+
+.loc-map {
+    height: 280px;
+    border: 1px solid #ddd;
+    border-radius: 14px;
+    z-index: 0;
+}
+
+.loc-status {
+    margin: 8px 0 0 0;
+    font-size: 11px;
+    color: #777;
+}
