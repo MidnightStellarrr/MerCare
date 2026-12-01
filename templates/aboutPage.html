@@ -28,37 +28,62 @@
             </p>
         </section>
 
-        <section class="about-section">
-            <h2>How It Works</h2>
-            <div class="about-grid">
-                <article class="about-card">
-                    <i class="bi bi-search"></i>
-                    <h3>Search</h3>
-                    <p>Look for a product or browse by category.</p>
-                </article>
-                <article class="about-card">
-                    <i class="bi bi-bag-check"></i>
-                    <h3>Order</h3>
-                    <p>Add items to your cart and choose pickup or delivery.</p>
-                </article>
-                <article class="about-card">
-                    <i class="bi bi-box-seam"></i>
-                    <h3>Receive</h3>
-                    <p>Pay at the pharmacy when you pick up, or pay cash on delivery.</p>
-                </article>
+    <!-- How it Works Section -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="how-it-works-container">
+            
+            <!-- Step 1 -->
+            <div class="step-card">
+                <div class="step-icon-wrapper">
+                    <img src="../static/images/landingPage/searchIcon.png" alt="searchIcon">
+                </div>
+                <div class="step-content">
+                    <h3 class="step-title">Search</h3>
+                    <p class="step-description">
+                        Find the medicine or health product you need and see which nearby pharmacies have it in stock.
+                    </p>
+                </div>
             </div>
-        </section>
+
+            <!-- Step 2 -->
+            <div class="step-card">
+                <div class="step-icon-wrapper">
+                    <img src="../static/images/landingPage/locateIcon.png" alt="locateIcon">
+                </div>
+                <div class="step-content">
+                    <h3 class="step-title">Locate</h3>
+                    <p class="step-description">
+                        View pharmacy locations on the map. Choose the closest one or the one with the best price.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="step-card">
+                <div class="step-icon-wrapper">
+                    <img src="../static/images/landingPage/receiveIcon.png" alt="receiveIcon">
+                </div>
+                <div class="step-content">
+                    <h3 class="step-title">Receive</h3>
+                    <p class="step-description">
+                        Get your medicines delivered straight to your door, or pick them up at your chosen pharmacy.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </section>
 
         <section class="about-section">
             <h2>Who It's For</h2>
             <div class="about-grid two">
                 <article class="about-card">
-                    <i class="bi bi-person-heart"></i>
+                    <img class="about-card-img" src="{% static 'images/aboutPage/aboutPage_customer.png' %}" alt="Customers">
                     <h3>Customers</h3>
                     <p>See which listed pharmacies have a product available before you go.</p>
                 </article>
                 <article class="about-card">
-                    <i class="bi bi-shop"></i>
+                    <img class="about-card-img" src="{% static 'images/aboutPage/aboutPage_pharmacy.jpg' %}" alt="Pharmacies">
                     <h3>Pharmacies</h3>
                     <p>List your products, manage orders, and set your own delivery range.</p>
                 </article>
