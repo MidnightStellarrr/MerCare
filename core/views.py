@@ -536,7 +536,7 @@ def valid_image(f):
 
 @customer_required
 def account_profile(request):
-    customer = request.customer
+    customer = request.customer()
     pw_form = PasswordChangeForm(request.user)
 
     if request.method == 'POST':
@@ -820,6 +820,16 @@ def order_update(request, order_id):
 
     return redirect(safe_next(request, 'dashboard_orders'))
 
+@pharmacy_required
+def order_detail(request, order_id):
+    order = get_object_or_404(
+        Order.objects.select_related('product', 'customer__user'),
+        pk=order_id, pharmacy=request.pharmacy)
+
+    return render(request, 'dashboard/order_detail.html', {
+        'active_page': 'orders',
+        'order': order,
+    })
 
 @pharmacy_required
 def dashboard_payouts(request):
@@ -1181,3 +1191,14 @@ def contact_page(request):
         return redirect('contact')
 
     return render(request, 'contactPage.html', {'form': form})
+
+@customer_required
+def account_order_detail(request, order_id):
+    order = get_object_or_404(
+        Order.objects.select_related('product', 'pharmacy'),
+        pk=order_id, customer=request.customer)
+
+    return render(request, 'account/order_detail.html', {
+        'active_page': 'orders',
+        'order': order,
+    })

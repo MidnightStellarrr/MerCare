@@ -1,0 +1,55 @@
+{% extends 'account/account_base.html' %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+
+{% block account_content %}
+
+    <p><a href="{% url 'account_orders' %}?status={{ order.status }}" class="link-edit">← Back to My Orders</a></p>
+
+    <h2 class="section-title">
+        Order {{ order.order_number }}
+        <span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span>
+    </h2>
+    <p>
+        Placed {{ order.created_at|date:"M j, Y g:i A" }}
+        {% if order.completed_at %} · Completed {{ order.completed_at|date:"M j, Y g:i A" }}{% endif %}
+    </p>
+
+    <section class="checkout-group">
+        <h3>Product</h3>
+        <div class="checkout-line">
+            <span>{{ order.product.name }} <small>× {{ order.quantity }}</small></span>
+            <span>₱{{ order.total|floatformat:"2g" }}</span>
+        </div>
+        <div class="checkout-line">
+            <span>Unit price</span>
+            <span>₱{{ order.unit_price|floatformat:"2g" }}</span>
+        </div>
+    </section>
+
+    <section class="checkout-group">
+        <h3>Pharmacy</h3>
+        <p>{{ order.pharmacy.name }}</p>
+        <p>{{ order.pharmacy.street_address }}</p>
+        <p>Phone: {{ order.pharmacy.phone }}</p>
+    </section>
+
+    <section class="checkout-group">
+        <h3>{% if order.fulfillment == 'delivery' %}Delivery{% else %}Pickup{% endif %}</h3>
+        {% if order.fulfillment == 'delivery' %}
+            <p>Deliver to: {{ order.delivery_address|default:"—" }}</p>
+            <p>Payment: cash on delivery</p>
+        {% else %}
+            <p>Pick up at the pharmacy above.</p>
+            <p>Payment: pay at the pharmacy when you pick up.</p>
+        {% endif %}
+    </section>
+
+    {% if order.status == 'to_pay_onsite' %}
+        <form action="{% url 'cancel_order' order.id %}" method="POST"
+              onsubmit="return confirm('Cancel this reservation?');">
+            {% csrf_token %}
+            <button type="submit" class="btn-solid">Cancel Reservation</button>
+        </form>
+    {% endif %}
+
+{% endblock %}

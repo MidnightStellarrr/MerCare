@@ -45,6 +45,8 @@ urlpatterns = [
     path('account/notifications/', views.account_notifications, name='account_notifications'),
     path('about/', views.about_page, name='about'),
     path('contact/', views.contact_page, name='contact'),
+    path('dashboard/orders/<int:order_id>/', views.order_detail, name='order_detail'),
+    path('account/orders/<int:order_id>/', views.account_order_detail, name='account_order_detail'),
 ]
 
 # Serve uploaded files (product images, pharmacy documents) in development

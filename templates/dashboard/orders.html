@@ -52,6 +52,7 @@
                             <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
                             <td>
                                 <div class="row-actions">
+                                    <a href="{% url 'account_order_detail' order.id %}" class="link-edit">View Details</a>
 
                                     {% if order.status == 'to_pay_onsite' %}
                                         <form action="{% url 'order_update' order.id %}" method="POST"
